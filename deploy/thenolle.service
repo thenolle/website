@@ -1,0 +1,25 @@
+[Unit]
+Description=thenolle.com (Gambrel on Bun)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=thenolle
+Group=thenolle
+WorkingDirectory=/srv/thenolle.com
+EnvironmentFile=/etc/thenolle.com.env
+ExecStart=/usr/local/bin/bun dist/server/index.js
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/thenolle.com/.data
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryMax=512M
+
+[Install]
+WantedBy=multi-user.target
