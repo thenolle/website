@@ -1,5 +1,5 @@
 import { columns, homePose } from '../ascii/motion.ts'
-import { hex } from './raster.ts'
+import { hex, Raster } from './raster.ts'
 import { tvCells } from './tv.ts'
 
 type V3 = readonly [number, number, number]
@@ -7,6 +7,7 @@ type V3 = readonly [number, number, number]
 export interface Cell {
   readonly tint: V3
   readonly luma: number
+  readonly ground?: boolean
 }
 
 const rose: V3 = [0.949, 0.769, 0.812]
@@ -95,14 +96,20 @@ function windowDist(x: number, y: number): number {
   return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - 0.09
 }
 
-const art: readonly (readonly V3[])[] = tvCells().map((row) =>
-  row.map((color): V3 => {
-    const pixel = hex(color)
-    return [pixel[0] / 255, pixel[1] / 255, pixel[2] / 255]
-  })
-)
+export type Art = readonly (readonly V3[])[]
 
-function screenAt(wx: number, wy: number): V3 {
+export function artFrom(rows: readonly (readonly string[])[]): Art {
+  return rows.map((row) =>
+    row.map((color): V3 => {
+      const pixel = hex(color)
+      return [pixel[0] / 255, pixel[1] / 255, pixel[2] / 255]
+    })
+  )
+}
+
+export const nollyArt: Art = artFrom(tvCells())
+
+function screenAt(art: Art, wx: number, wy: number): V3 {
   const column = Math.floor(clamp(wx, 0, 0.999) * (art[0]?.length ?? 1))
   const row = Math.floor((1 - clamp(wy, 0, 0.999)) * art.length)
   return art[row]?.[column] ?? [0, 0, 0]
@@ -110,12 +117,19 @@ function screenAt(wx: number, wy: number): V3 {
 
 const brightness = (c: V3): number => 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
 
-function averageScreen(): V3 {
+function averageScreen(art: Art): V3 {
   const points: readonly (readonly [number, number])[] = [[0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75], [0.5, 0.5]]
-  return scale(points.reduce<V3>((sum, [x, y]) => add(sum, screenAt(x, y)), [0, 0, 0]), 0.2)
+  return scale(points.reduce<V3>((sum, [x, y]) => add(sum, screenAt(art, x, y)), [0, 0, 0]), 0.2)
 }
 
-export function renderScene(cols: number, rows: number, aspect: number, time = 1.3): (Cell | undefined)[] {
+export interface SceneOptions {
+  readonly art?: Art
+  readonly time?: number
+}
+
+export function createShader(options: SceneOptions = {}): (uvx: number, uvy: number) => Cell | undefined {
+  const art = options.art ?? nollyArt
+  const time = options.time ?? 1.3
   const c = columns(homePose())
   const m: readonly [V3, V3, V3] = [
     [c[0] ?? 1, c[1] ?? 0, c[2] ?? 0],
@@ -126,10 +140,9 @@ export function renderScene(cols: number, rows: number, aspect: number, time = 1
   const light1 = toModel(norm([0.55, 0.8, 0.6]))
   const light2 = toModel(norm([-0.8, -0.1, 0.45]))
   const origin: V3 = [0, 0, 4.4]
-  const average = averageScreen()
-  function shade(x: number, y: number): Cell | undefined {
-    const uvx = ((x + 0.5) / cols * 2 - 1) * aspect
-    const uvy = 1 - ((y + 0.5) / rows) * 2
+  const average = averageScreen(art)
+
+  return (uvx, uvy) => {
     const world = norm([uvx * 0.36, uvy * 0.36, -1])
     const ro = toModel(origin)
     const rd = toModel(world)
@@ -149,7 +162,7 @@ export function renderScene(cols: number, rows: number, aspect: number, time = 1
         const floor = add(origin, scale(world, (-1.02 - origin[1]) / world[1]))
         const r = Math.hypot(floor[0] * 0.85, floor[2])
         const density = (1 - smoothstep(0.2, 1.6, r)) * 0.32
-        if (density > 0.07) return { tint: [0.55, 0.5, 0.58], luma: density }
+        if (density > 0.07) return { tint: [0.55, 0.5, 0.58], luma: density, ground: true }
       }
       return undefined
     }
@@ -173,7 +186,7 @@ export function renderScene(cols: number, rows: number, aspect: number, time = 1
           const cy = (sy - 0.5) * 2
           const wx = sx + cx * (cx * cx + cy * cy) * 0.03
           const wy = sy + cy * (cx * cx + cy * cy) * 0.03
-          let rgb = screenAt(wx, wy)
+          let rgb = screenAt(art, wx, wy)
           const band = smoothstep(0, 0.12, Math.abs(wy - fract(time * 0.16)))
           rgb = scale(rgb, (0.78 + 0.22 * band) * (1 - 0.3 * (cx * cx + cy * cy)))
           const streak = (1 - smoothstep(0, 0.06, Math.abs(cx * 0.7 + cy - 0.55))) * 0.2
@@ -200,7 +213,43 @@ export function renderScene(cols: number, rows: number, aspect: number, time = 1
     }
     return { tint: [clamp(tint[0], 0, 1), clamp(tint[1], 0, 1), clamp(tint[2], 0, 1)], luma: clamp(luma, 0.1, 1) }
   }
+}
+
+export function renderScene(cols: number, rows: number, aspect: number, options: SceneOptions = {}): (Cell | undefined)[] {
+  const shade = createShader(options)
   const cells: (Cell | undefined)[] = []
-  for (let y = 0; y < rows; y += 1) for (let x = 0; x < cols; x += 1) cells.push(shade(x, y))
+  for (let y = 0; y < rows; y += 1) {
+    for (let x = 0; x < cols; x += 1) cells.push(shade((((x + 0.5) / cols) * 2 - 1) * aspect, 1 - ((y + 0.5) / rows) * 2))
+  }
   return cells
+}
+
+export function renderTv(size: number, samples: number, zoom: number, options: SceneOptions = {}): Raster {
+  const shade = createShader(options)
+  const raster = new Raster(size, size)
+  const total = samples * samples
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      let red = 0
+      let green = 0
+      let blue = 0
+      let alpha = 0
+      for (let sy = 0; sy < samples; sy += 1) {
+        for (let sx = 0; sx < samples; sx += 1) {
+          const u = (((x + (sx + 0.5) / samples) / size) * 2 - 1) / zoom
+          const v = (1 - ((y + (sy + 0.5) / samples) / size) * 2) / zoom + 0.04
+          const cell = shade(u, v)
+          if (cell === undefined) continue
+          const weight = cell.ground === true ? cell.luma * 0.9 : 1
+          const lit = (value: number): number => (cell.ground === true ? 0.05 : clamp(value * (0.2 + 1.05 * cell.luma), 0, 1))
+          red += lit(cell.tint[0]) * weight
+          green += lit(cell.tint[1]) * weight
+          blue += lit(cell.tint[2]) * weight
+          alpha += weight
+        }
+      }
+      if (alpha > 0) raster.set(x, y, [Math.round((red / alpha) * 255), Math.round((green / alpha) * 255), Math.round((blue / alpha) * 255), Math.round((alpha / total) * 255)])
+    }
+  }
+  return raster
 }
