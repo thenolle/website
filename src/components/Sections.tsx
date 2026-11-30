@@ -169,7 +169,7 @@ export function Contact(props: { text: Messages }): Child {
         </div>
         <div class="trap" aria-hidden="true"><label>Leave this field empty <input name="website" type="text" tabindex="-1" autocomplete="off" /></label></div>
         <button class="btn btn--solid" type="submit">{form.send}</button>
-        <p class="form__status" role="status" data-status data-sending={form.sending} data-sent={form.sent} data-invalid={form.invalid} data-rate={form.rate} data-unavailable={form.unavailable}></p>
+        <p class="form__status" role="status" data-status data-sending={form.sending} data-sent={form.sent} data-invalid={form.invalid} data-rate={form.rate} data-unavailable={form.unavailable} data-language={form.language} data-personal={form.personal} data-spam={form.spam} data-blocked={form.blocked}></p>
         <p class="form__privacy">{form.privacy}</p>
       </form>
     </Section>

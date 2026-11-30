@@ -103,6 +103,11 @@ export interface Messages {
       readonly invalid: string
       readonly rate: string
       readonly unavailable: string
+      readonly language: string
+      readonly personal: string
+      readonly spam: string
+      readonly blocked: string
+      readonly script: string
       readonly privacy: string
       readonly back: string
     }
