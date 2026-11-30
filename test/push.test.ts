@@ -34,7 +34,6 @@ async function receiver(endpoint: string) {
   return { endpoint, pair, publicRaw, auth, json: { endpoint, keys: { p256dh: toBase64Url(publicRaw), auth: toBase64Url(auth) } } }
 }
 
-/** An independent implementation of the receiving side of RFC 8291. */
 async function open(body: Uint8Array<ArrayBuffer>, who: Receiver): Promise<Record<string, string>> {
   const salt = body.slice(0, 16)
   const asPublic = body.slice(21, 21 + (body[20] ?? 0))
