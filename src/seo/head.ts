@@ -1,5 +1,7 @@
+import { cardText } from '../brand/card-text.ts'
 import { defaultLocale, localeInfo, locales, type Locale } from '../i18n/locales.ts'
 import { messages } from '../i18n/messages.ts'
+import type { Section } from './sections.ts'
 
 export const indexablePaths = ['/'] as const
 
@@ -10,6 +12,7 @@ export type HeadData = {
   dir: string
   title: string
   description: string
+  robots: string
   canonical: string
   alternates: { hreflang: string; href: string }[]
   siteName: string
@@ -20,10 +23,25 @@ export type HeadData = {
   jsonLd: string
 }
 
-export function localizedUrl(siteUrl: string, pathname: string, locale: Locale): string {
+export function localizedUrl(siteUrl: string, pathname: string, locale: Locale, section?: Section): string {
   const url = new URL(pathname, siteUrl)
+  if (section !== undefined) url.searchParams.set('s', section)
   if (locale !== defaultLocale) url.searchParams.set('lang', locale)
   return url.href
+}
+
+function sectionCopy(locale: Locale, section: Section): { title: string; description: string } {
+  const text = messages[locale]
+  const entries: Readonly<Record<Section, readonly [string, string]>> = {
+    about: [text.about.title, text.about.paragraphs[0] ?? text.meta.description],
+    stack: [text.stack.title, text.stack.intro],
+    journey: [text.journey.title, text.journey.intro],
+    method: [text.method.title, text.method.intro],
+    projects: [text.projects.title, text.projects.intro],
+    contact: [text.contact.title, text.contact.body]
+  }
+  const [title, description] = entries[section]
+  return { title: `${title} · Nolly`, description: description.slice(0, 200) }
 }
 
 function structuredData(siteUrl: string, locale: Locale): string {
@@ -31,14 +49,7 @@ function structuredData(siteUrl: string, locale: Locale): string {
   const graph = {
     '@context': 'https://schema.org',
     '@graph': [
-      {
-        '@type': 'WebSite',
-        '@id': `${siteUrl}/#website`,
-        url: `${siteUrl}/`,
-        name,
-        inLanguage: locale,
-        publisher: { '@id': `${siteUrl}/#person` }
-      },
+      { '@type': 'WebSite', '@id': `${siteUrl}/#website`, url: `${siteUrl}/`, name, inLanguage: locale, publisher: { '@id': `${siteUrl}/#person` } },
       {
         '@type': 'Person',
         '@id': `${siteUrl}/#person`,
@@ -52,25 +63,28 @@ function structuredData(siteUrl: string, locale: Locale): string {
   return JSON.stringify(graph)
 }
 
-export function buildHead(siteUrl: string, pathname: string, locale: Locale): HeadData {
+export function buildHead(siteUrl: string, pathname: string, locale: Locale, section?: Section): HeadData {
   const path = (indexablePaths as readonly string[]).includes(pathname) ? pathname : '/'
   const text = messages[locale].meta
   const info = localeInfo[locale]
+  const copy = section === undefined ? undefined : sectionCopy(locale, section)
+  const card = section === undefined ? undefined : cardText[locale][section]
   return {
     lang: locale,
     dir: info.dir,
-    title: text.title,
-    description: text.description,
-    canonical: localizedUrl(siteUrl, path, locale),
+    title: copy?.title ?? text.title,
+    description: copy?.description ?? text.description,
+    robots: section === undefined ? 'index, follow, max-image-preview:large' : 'noindex, follow, max-image-preview:large',
+    canonical: localizedUrl(siteUrl, path, locale, section),
     alternates: [
-      ...locales.map((code) => ({ hreflang: code, href: localizedUrl(siteUrl, path, code) })),
-      { hreflang: 'x-default', href: localizedUrl(siteUrl, path, defaultLocale) }
+      ...locales.map((code) => ({ hreflang: code, href: localizedUrl(siteUrl, path, code, section) })),
+      { hreflang: 'x-default', href: localizedUrl(siteUrl, path, defaultLocale, section) }
     ],
     siteName: 'Nolly',
     ogLocale: info.ogLocale,
     ogAlternates: locales.filter((code) => code !== locale).map((code) => localeInfo[code].ogLocale),
-    image: new URL(`/og/${locale}.png`, siteUrl).href,
-    imageAlt: text.imageAlt,
-    jsonLd: path === '/' ? structuredData(siteUrl, locale) : ''
+    image: new URL(`/og/${locale}${section === undefined ? '' : `-${section}`}.png`, siteUrl).href,
+    imageAlt: card === undefined || copy === undefined ? text.imageAlt : `${copy.title}: ${card.lines.join(' ').toLowerCase()}`,
+    jsonLd: path === '/' && section === undefined ? structuredData(siteUrl, locale) : ''
   }
 }

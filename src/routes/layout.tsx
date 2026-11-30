@@ -20,7 +20,7 @@ export default function RootLayout(props: LayoutProps<RouteParams, LoaderData<ty
         <title>{head.title}</title>
         <meta name="description" content={head.description} />
         <meta name="author" content="Nolly" />
-        <meta name="robots" content="index, follow, max-image-preview:large" />
+        <meta name="robots" content={head.robots} />
         <link rel="canonical" href={head.canonical} />
         {head.alternates.map((link) => <link rel="alternate" hreflang={link.hreflang} href={link.href} />)}
 

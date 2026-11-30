@@ -19,9 +19,11 @@ function scrollToSection(id: string, smooth: boolean): boolean {
 
 function cleanAddress(): string {
   const url = new URL(location.href)
-  const id = decode(url.hash.slice(1))
-  if (url.hash === '' && !url.searchParams.has('lang')) return ''
+  const shared = url.searchParams.get('s') ?? ''
+  const id = decode(url.hash.slice(1)) || decode(shared)
+  if (url.hash === '' && shared === '' && !url.searchParams.has('lang')) return ''
   url.searchParams.delete('lang')
+  url.searchParams.delete('s')
   history.replaceState(history.state, '', url.pathname + url.search)
   return id
 }
@@ -33,7 +35,7 @@ function announce(message: string): void {
 
 async function share(button: HTMLElement): Promise<void> {
   const id = button.dataset['share'] ?? ''
-  const link = `${location.origin}/#${id}`
+  const link = `${location.origin}/?s=${encodeURIComponent(id)}`
   if ('share' in navigator && matchMedia('(pointer: coarse)').matches) {
     try {
       await navigator.share({ title: document.title, url: link })
