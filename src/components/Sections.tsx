@@ -1,5 +1,6 @@
 /** @jsxImportSource @gambrel/view */
 import type { Child } from '@gambrel/view'
+import { AppPanel } from './AppPanel.tsx'
 import { links } from '../config/site.ts'
 import type { Messages } from '../i18n/types.ts'
 import type { ProjectsView } from '../server/github.ts'
@@ -137,6 +138,7 @@ export function Projects(props: { text: Messages; projects: ProjectsView | null 
         </>
       )}
       <p><a class="btn" href={`${links.github}?tab=repositories`} rel="noopener">{copy.cta}</a></p>
+      <AppPanel text={props.text} />
     </Section>
   )
 }

@@ -43,6 +43,13 @@ export default function RootLayout(props: LayoutProps<RouteParams, LoaderData<ty
         <meta name="twitter:image:alt" content={head.imageAlt} />
 
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192" />
+        <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+        <link rel="manifest" href="/manifest.webmanifest" />
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-title" content="Nolly" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <link rel="stylesheet" href="/fonts.css" />
         <link rel="stylesheet" href="/site.css" />
         {head.jsonLd === '' ? null : <script type="application/ld+json">{raw(head.jsonLd.replaceAll('<', '\\u003c'))}</script>}

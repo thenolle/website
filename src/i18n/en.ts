@@ -48,6 +48,23 @@ export const en: Messages = {
     'val-ace': 'ace'
   },
   share: { label: 'Copy the link to', copied: 'Link copied' },
+  app: {
+    title: 'Stay in the loop',
+    intro: 'Get a notification when I publish a new project or note, and install this site as an app. Nothing else, and you can switch it off at any time.',
+    enable: 'Notify me',
+    disable: 'Turn notifications off',
+    install: 'Install the app',
+    installed: 'Installed. Open it from your home screen or app list.',
+    status: {
+      unsupported: 'This browser cannot receive notifications from websites.',
+      install: 'On iPhone and iPad, install the site first (Share, then Add to Home Screen), then open it from your home screen to turn notifications on.',
+      blocked: 'Notifications are blocked for this site. Allow them in your browser settings to turn them on.',
+      off: 'Notifications are off.',
+      on: 'Notifications are on. I will only write when something new is published.',
+      working: 'One moment…',
+      error: 'Something went wrong. Please try again later.'
+    }
+  },
   projects: {
     title: 'Projects',
     intro: 'Pulled live from GitHub, public repositories only.',

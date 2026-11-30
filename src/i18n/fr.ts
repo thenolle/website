@@ -49,6 +49,23 @@ export const fr: Messages = {
     'val-ace': 'Valorant · ace'
   },
   share: { label: 'Copier le lien vers', copied: 'Lien copié' },
+  app: {
+    title: 'Rester au courant',
+    intro: "Recevez une notification quand je publie un nouveau projet ou une note, et installez ce site comme une application. Rien d'autre, et vous pouvez tout désactiver à tout moment.",
+    enable: 'Me prévenir',
+    disable: 'Désactiver les notifications',
+    install: "Installer l'application",
+    installed: "Installée. Ouvrez-la depuis votre écran d'accueil ou la liste des applications.",
+    status: {
+      unsupported: 'Ce navigateur ne peut pas recevoir de notifications de sites web.',
+      install: "Sur iPhone et iPad, installez d'abord le site (Partager, puis Sur l'écran d'accueil), puis ouvrez-le depuis l'écran d'accueil pour activer les notifications.",
+      blocked: "Les notifications sont bloquées pour ce site. Autorisez-les dans les réglages du navigateur pour les activer.",
+      off: 'Les notifications sont désactivées.',
+      on: "Les notifications sont activées. Je n'écrirai que lorsqu'une nouveauté est publiée.",
+      working: 'Un instant…',
+      error: "Une erreur s'est produite. Réessayez plus tard."
+    }
+  },
   projects: {
     title: 'Projets',
     intro: 'Récupérés en direct depuis GitHub, dépôts publics uniquement.',

@@ -45,6 +45,23 @@ export interface Messages {
   }
   readonly channels: Readonly<Record<ChannelId, string>>
   readonly share: { readonly label: string; readonly copied: string }
+  readonly app: {
+    readonly title: string
+    readonly intro: string
+    readonly enable: string
+    readonly disable: string
+    readonly install: string
+    readonly installed: string
+    readonly status: {
+      readonly unsupported: string
+      readonly install: string
+      readonly blocked: string
+      readonly off: string
+      readonly on: string
+      readonly working: string
+      readonly error: string
+    }
+  }
   readonly projects: {
     readonly title: string
     readonly intro: string

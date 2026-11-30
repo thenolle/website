@@ -770,3 +770,51 @@ html:not(.js) .share {
   gap: 1.5rem;
   padding-block: 6rem;
 }
+
+.app {
+  display: grid;
+  gap: 0.75rem;
+  border: 1px solid var(--line);
+}
+
+.app__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+.app__push {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.app__status {
+  max-width: 34rem;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--dim);
+}
+
+.app__push[data-state='on'] .app__status {
+  color: var(--rose);
+}
+
+.app__push[data-state='error'] .app__status {
+  color: #f08a9a;
+}
+
+.app button {
+  cursor: pointer;
+}
+
+.app button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+html:not(.js) [data-app] {
+  display: none;
+}
