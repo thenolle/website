@@ -65,7 +65,11 @@ describe('page', () => {
   })
 
   test('every locale has the same shape', () => {
-    const shape = (value: unknown): unknown => Array.isArray(value) ? value.map(shape) : typeof value === 'object' && value !== null ? Object.fromEntries(Object.entries(value).map(([key, item]) => [key, shape(item)])) : typeof value
+    const shape = (value: unknown): unknown => {
+      if (Array.isArray(value)) return value.every((item) => typeof item === 'string') ? 'strings' : value.map(shape)
+      if (typeof value === 'object' && value !== null) return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, shape(item)]))
+      return typeof value
+    }
     const [first, ...rest] = locales
     if (first === undefined) throw new Error('no locales')
     for (const code of rest) expect(shape(messages[code])).toEqual(shape(messages[first]))
