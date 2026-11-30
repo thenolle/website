@@ -15,8 +15,8 @@ if (token === undefined || token.length < 32) {
   process.exit(1)
 }
 
-const origin = new URL(process.env['SITE_URL'] ?? 'https://thenolle.com').origin
-const endpoint = process.env['NOTIFY_URL'] ?? `${origin}/api/push/send`
+const site = new URL(process.env['SITE_URL'] ?? 'https://thenolle.com').origin
+const endpoint = process.env['NOTIFY_URL'] ?? `${site}/api/push/send`
 const [frenchTitle, frenchBody] = french
 const translations = frenchTitle !== undefined && frenchBody !== undefined ? { fr: { title: frenchTitle, body: frenchBody } } : undefined
 
