@@ -22,7 +22,7 @@ describe('foundation', () => {
     const html = await response.text()
     expect(response.status).toBe(200)
     expect(html).toContain('<html lang="en"')
-    expect(html).toContain('Foundation is running.')
+    expect(html).toContain('holds up')
   })
 
   test('security headers are present', async () => {

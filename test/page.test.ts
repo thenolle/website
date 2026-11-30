@@ -1,0 +1,61 @@
+import { describe, expect, test } from 'bun:test'
+import { createApplication } from '../src/app.ts'
+import { links } from '../src/config/site.ts'
+import { locales } from '../src/i18n/locales.ts'
+import { messages } from '../src/i18n/messages.ts'
+
+const app = createApplication({
+  development: false,
+  entry: '/assets/client.js',
+  clientDir: 'dist/client',
+  publicDir: 'public',
+  siteUrl: 'https://thenolle.com'
+})
+const get = (path: string): Promise<Response> => app.fetch(new Request(`https://thenolle.com${path}`))
+
+describe('page', () => {
+  test('renders every section in english', async () => {
+    const html = await (await get('/')).text()
+    for (const id of ['top', 'about', 'stack', 'journey', 'method', 'projects', 'contact']) expect(html).toContain(`id="${id}"`)
+    expect(html).toContain('EPI Studios')
+    expect(html).toContain('NovaUniverse')
+  })
+
+  test('renders french', async () => {
+    const html = await (await get('/?lang=fr')).text()
+    expect(html).toContain('tiennent la route')
+    expect(html).toContain('Mentor technique')
+  })
+
+  test('has exactly one h1', async () => {
+    const html = await (await get('/')).text()
+    expect(html.match(/<h1[\s>]/g)?.length).toBe(1)
+  })
+
+  test('language switch links every locale', async () => {
+    const html = await (await get('/')).text()
+    for (const code of locales) expect(html).toContain(`href="?lang=${code}"`)
+  })
+
+  test('contains no email address or phone number', async () => {
+    for (const path of ['/', '/?lang=fr']) {
+      const html = await (await get(path)).text()
+      expect(html).not.toMatch(/[\w.+-]+@[\w-]+\.[a-z]{2,}/i)
+      expect(html).not.toMatch(/(?:\+33|\b0[1-9])(?:[ .]?\d{2}){4}/)
+    }
+  })
+
+  test('discord button follows the config', async () => {
+    const html = await (await get('/')).text()
+    if (links.discord === '') expect(html).not.toContain('data-contact="discord"')
+    else expect(html).toContain('data-contact="discord"')
+  })
+
+  test('every locale has the same shape', () => {
+    const shape = (value: unknown): unknown =>
+      Array.isArray(value) ? value.map(shape) : typeof value === 'object' && value !== null ? Object.fromEntries(Object.entries(value).map(([key, item]) => [key, shape(item)])) : typeof value
+    const [first, ...rest] = locales
+    if (first === undefined) throw new Error('no locales')
+    for (const code of rest) expect(shape(messages[code])).toEqual(shape(messages[first]))
+  })
+})
