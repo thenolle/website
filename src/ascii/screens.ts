@@ -1,6 +1,6 @@
 import { channelIds, type ChannelId } from './channels.ts'
 import { screenHeight, screenWidth } from './constants.ts'
-import { nollyBackground, tvCells } from '../brand/tv.ts'
+import { fit, nollyBackground, tvSprite } from '../brand/tv.ts'
 
 type Paint = (context: CanvasRenderingContext2D, width: number, height: number) => void
 
@@ -57,7 +57,7 @@ const creeper: Paint = (context, width, height) => {
   ], { X: '#0B1A09' }, 4, (width - 32) / 2, 2)
 }
 
-const surface: Paint = (context, width, height) => {
+const surface: Paint = (context, width, _height) => {
   const bands = ['#7FBDEB', '#92C8F0', '#A6D3F4', '#BCDFF8']
   bands.forEach((color, index) => {
     context.fillStyle = color
@@ -146,15 +146,15 @@ const ace: Paint = (context, width, height) => {
   context.fillRect(6, 24, 36, 2)
 }
 
-const nolly: Paint = (context, width) => {
-  const unit = 4
-  const left = Math.floor((width - unit * 8) / 2)
+const nolly: Paint = (context, width, height) => {
+  const { unit, left, top } = fit(width, height, 0)
   context.fillStyle = nollyBackground
-  context.fillRect(0, 0, width, screenHeight)
-  tvCells().forEach((row, y) =>
+  context.fillRect(0, 0, width, height)
+  tvSprite().forEach((row, y) =>
     row.forEach((color, x) => {
+      if (color === undefined) return
       context.fillStyle = color
-      context.fillRect(left + x * unit, 2 + y * unit, unit, unit)
+      context.fillRect(left + x * unit, top + y * unit, unit, unit)
     })
   )
 }

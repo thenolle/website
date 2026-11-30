@@ -13,6 +13,7 @@ export interface Messages {
     readonly title: string
     readonly description: string
     readonly imageAlt: string
+    readonly cardLines: readonly string[]
   }
   readonly a11y: {
     readonly skipToContent: string

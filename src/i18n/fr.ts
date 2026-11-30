@@ -4,7 +4,8 @@ export const fr: Messages = {
   meta: {
     title: 'Nolly — logiciels, outils et projets techniques',
     description: "Nolly conçoit des logiciels de l'idée à la production : web full-stack, outils pour développeurs, systèmes de jeu et infrastructure. Pilote aussi des projets techniques.",
-    imageAlt: 'Nolly, rendu en ASCII'
+    imageAlt: 'Nolly, rendu en ASCII',
+    cardLines: ['LOGICIELS, OUTILS ET', 'PROJETS TECHNIQUES']
   },
   a11y: { skipToContent: 'Aller au contenu', language: 'Langue', sections: 'Sections' },
   nav: { about: 'À propos', stack: 'Stack', journey: 'Parcours', method: 'Méthode', projects: 'Projets', contact: 'Contact' },

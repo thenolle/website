@@ -17,6 +17,29 @@ const nollyPixels: readonly (readonly string[])[] = [
   ['#FCD2DA', '#FDD2D0', '#F6CBBA', '#F2CEAF', '#FEEBC4', '#F1F1C8', '#E0F8D2', '#D7FBE1', '#D9F7F4', '#E1EFFC', '#EFE2F9', '#F5DAF6']
 ]
 
+export const spriteSize = 16
+
 export function tvCells(): string[][] {
   return nollyPixels.map((row) => [...row])
+}
+
+export function isScreen(row: number, column: number): boolean {
+  return row >= 2 && row <= 13 && column >= 2 && column <= 13
+}
+
+export function tvSprite(): (string | undefined)[][] {
+  const screen = tvCells()
+  return Array.from({ length: spriteSize }, (_, row) =>
+    Array.from({ length: spriteSize }, (_, column): string | undefined => {
+      const last = spriteSize - 1
+      if ((row === 0 || row === last) && (column === 0 || column === last)) return undefined
+      if (row === last) return baseColor
+      return isScreen(row, column) ? (screen[row - 2]?.[column - 2] ?? frameColor) : frameColor
+    })
+  )
+}
+
+export function fit(width: number, height: number, padding: number): { unit: number; left: number; top: number } {
+  const unit = Math.max(1, Math.floor((Math.min(width, height) * (1 - 2 * padding)) / spriteSize))
+  return { unit, left: Math.floor((width - unit * spriteSize) / 2), top: Math.floor((height - unit * spriteSize) / 2) }
 }
