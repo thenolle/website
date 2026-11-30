@@ -42,6 +42,10 @@ describe('channels', () => {
     expect(new Set(channelIds).size).toBe(channelIds.length)
     for (const code of locales) for (const id of channelIds) expect(messages[code].channels[id].trim()).not.toBe('')
   })
+
+  test('the first channel is the Nolly test card', () => {
+    expect(channelIds[0]).toBe('nolly')
+  })
 })
 
 describe('shaders', () => {

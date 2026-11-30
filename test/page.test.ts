@@ -70,4 +70,12 @@ describe('page', () => {
     if (first === undefined) throw new Error('no locales')
     for (const code of rest) expect(shape(messages[code])).toEqual(shape(messages[first]))
   })
+
+  test('the contact form posts to the contact route and carries every status message', async () => {
+    const html = await (await get('/')).text()
+    expect(html).toContain('action="/api/contact"')
+    for (const name of ['name', 'reply', 'message', 'website']) expect(html).toContain(`name="${name}"`)
+    expect(html).toContain('data-sent=')
+    expect(html).toContain('data-unavailable=')
+  })
 })
