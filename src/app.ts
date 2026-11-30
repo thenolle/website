@@ -3,23 +3,32 @@ import { createApp, json, type App, type Context } from '@gambrel/core'
 import { createDocumentHandler } from '@gambrel/ssr'
 import { components, hooks, routes } from '../.gambrel/manifest.server.ts'
 import { secure } from './server/headers.ts'
+import { localize } from './server/language.ts'
 import { createPublicFiles } from './server/public-files.ts'
+import { robotsTxt, sitemapXml } from './server/seo.ts'
 
 export interface ApplicationOptions {
   readonly development: boolean
   readonly entry: string
   readonly clientDir: string
   readonly publicDir: string
+  readonly siteUrl: string
 }
+
+const xml = { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' }
+const plain = { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600' }
 
 export function createApplication(options: ApplicationOptions): App {
   const documents = createDocumentHandler<Context>({ routes, components, hooks, entry: options.entry, development: options.development })
   const publicFile = createPublicFiles(options.publicDir)
-
+  const secureCookie = options.siteUrl.startsWith('https:')
   return createApp({ development: options.development })
-    .use(async (_ctx, next) => secure(await next()))
-    .use(async (ctx, next) => publicFile(ctx.url.pathname, ctx.method) ?? next())
+    .use(async (_context, next) => secure(await next()))
+    .use(async (context, next) => localize(context.url, await next(), secureCookie))
+    .use(async (context, next) => publicFile(context.url.pathname, context.method) ?? next())
     .use(staticFiles({ directory: options.clientDir, prefix: '/assets' }))
     .get('/api/health', () => json({ ok: true }))
-    .notFound((ctx) => documents.handle(ctx.request, ctx))
+    .get('/robots.txt', () => new Response(robotsTxt(options.siteUrl), { headers: plain }))
+    .get('/sitemap.xml', () => new Response(sitemapXml(options.siteUrl), { headers: xml }))
+    .notFound((context) => documents.handle(context.request, context))
 }
