@@ -28,9 +28,10 @@ function setup(extra: ContactOverrides = {}, status = 200) {
 
 type App = ReturnType<typeof setup>['app']
 
-async function proof(app: App, headers: Record<string, string> = {}): Promise<{ token: string; nonce: string }> {
-  const response = await app.fetch(new Request('https://thenolle.com/api/contact/challenge', { headers: { 'x-forwarded-for': '203.0.113.9', ...headers } }))
-  const challenge = (await response.json()) as { token: string; bits: number }
+async function proof(app: App, forwarded = '203.0.113.9'): Promise<{ token: string; nonce: string }> {
+  const response = await app.fetch(new Request('https://thenolle.com/api/contact/challenge', { headers: { 'x-forwarded-for': forwarded } }))
+  const challenge = (await response.json()) as { token?: string; bits?: number }
+  if (challenge.token === undefined || challenge.bits === undefined) throw new Error(`no challenge (${response.status})`)
   const encoder = new TextEncoder()
   for (let nonce = 0; ; nonce += 1) {
     const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', encoder.encode(`${challenge.token}:${nonce}`)))
@@ -39,7 +40,7 @@ async function proof(app: App, headers: Record<string, string> = {}): Promise<{ 
 }
 
 async function post(app: App, body: Record<string, unknown>, headers: Record<string, string> = {}, solved: Record<string, string> | undefined = undefined): Promise<Response> {
-  const attached = solved ?? (await proof(app, headers))
+  const attached = solved ?? (await proof(app, headers['x-forwarded-for'] ?? '203.0.113.9'))
   return app.fetch(
     new Request('https://thenolle.com/api/contact', {
       method: 'POST',

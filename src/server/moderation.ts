@@ -79,7 +79,7 @@ const threats: readonly RegExp[] = [
   /\b(?:kill|hang|shoot|drown|off) (?:your ?self|ur ?self)\b/,
   /\bkys\b/,
   /\bgo (?:and )?(?:die|kill your ?self)\b/,
-  /\bi (?:will|ll|am going to|m going to|am gonna|m gonna) (?:kill|find|hurt|rape|shoot|stab|murder|swat|dox)\b/,
+  /\bi (?:will|ll|am going to|m going to|am gonna|m gonna) (?:kill|find|hurt|rape|shoot|stab|murder)\b/,
   /\b(?:send|show) (?:me )?(?:nudes|noods)\b/,
   /\bje vais (?:te |vous )?(?:tuer|buter|violer|retrouver|defoncer)\b/,
   /\b(?:tue|suicide|pends|jette) (?:toi|vous)\b/,
@@ -195,7 +195,8 @@ function junk(text: string): string | undefined {
   if (promo.some((pattern) => pattern.test(flat))) return 'promo'
   const compact = text.replace(/\s/g, '')
   const letters = (text.match(/\p{L}/gu) ?? []).length
-  if (compact.length >= 10 && letters / compact.length < 0.5) return 'symbols'
+  const alphanumeric = (text.match(/[\p{L}\p{N}]/gu) ?? []).length
+  if (compact.length >= 10 && alphanumeric / compact.length < 0.5) return 'symbols'
   if (/(.)\1{9,}/u.test(text)) return 'repeat'
   if (letters >= 20 && (text.match(/\p{Lu}/gu) ?? []).length / letters > 0.7) return 'shouting'
   const words = text.split(/\s+/).filter((word) => word !== '')
