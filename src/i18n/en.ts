@@ -6,7 +6,106 @@ export const en: Messages = {
     description: 'Nolly builds software from first idea to production: full-stack web, developer tools, game systems and the infrastructure underneath. Also leads technical projects.',
     imageAlt: 'Nolly, rendered in ASCII'
   },
-  a11y: {
-    skipToContent: 'Skip to content'
-  }
+  a11y: { skipToContent: 'Skip to content', language: 'Language', sections: 'Sections' },
+  nav: { about: 'About', stack: 'Stack', journey: 'Journey', method: 'Method', projects: 'Projects', contact: 'Contact' },
+  hero: {
+    eyebrow: "Hi, I'm Nolly.",
+    before: 'I build software that',
+    accent: 'holds up',
+    after: ', and keep the people building it pointed the same way.',
+    primary: 'See the projects',
+    secondary: 'Get in touch'
+  },
+  about: {
+    title: 'About',
+    paragraphs: [
+      "I work across the whole life of an application: design, code, integration, deployment, and the maintenance nobody puts on a slide. TypeScript and Bun are home, and I ship on Linux and Docker.",
+      "Outside client work I write Minecraft plugins and mods, game engines, developer tools and the odd microcontroller project. I've also been the person running the plan: scope, priorities, risks, and keeping developers, designers and testers moving together. I trained in IT project management, and I'd rather lead something I could also build."
+    ]
+  },
+  stack: {
+    title: 'Stack',
+    intro: 'What I reach for, and what I can pick up when a project needs it.',
+    groups: [
+      { name: 'Languages', items: ['TypeScript', 'JavaScript', 'Kotlin', 'Java', 'PHP', 'C (basics)'] },
+      { name: 'Web', items: ['Bun', 'Node.js', 'React', 'Next.js', 'Vite', 'Fastify', 'Express', 'Tailwind CSS', 'REST APIs', 'PostgreSQL', 'Prisma'] },
+      { name: 'Systems', items: ['Linux', 'Docker', 'Proxmox', 'CI/CD', 'Networking', 'Logging', 'Monitoring'] },
+      { name: 'Games and tools', items: ['Spigot', 'Paper', 'NeoForge', 'PacketEvents', 'Game engines', 'Desktop utilities', 'Terminal apps'] },
+      { name: 'Hardware', items: ['Microcontrollers', 'Displays', 'LEDs', 'Sensors'] },
+      { name: 'Methods', items: ['Agile', 'Scrum', 'Kanban', 'V-model', 'Waterfall', 'Hybrid'] }
+    ]
+  },
+  journey: {
+    title: 'Journey',
+    intro: 'Where the work happened. Many clients stay unnamed.',
+    entries: [
+      {
+        period: 'Mar 2026 – now',
+        org: 'EPI Studios',
+        role: 'Developer, project lead, board member',
+        summary: 'An association. I take part in board decisions and in how the group organises its work.',
+        points: ['Help coordinate projects and the people on them.', 'Write code and follow actions through.']
+      },
+      {
+        period: 'Sep 2025 – Mar 2026',
+        org: 'NovaUniverse',
+        role: 'Project lead and lead developer',
+        summary: 'A tournament platform for a community of several hundred members, used at events of around 200 participants.',
+        points: [
+          'Coordinated 10 people: developers, designers and testers.',
+          'Set priorities, tracked risks and made the technical calls.',
+          'Helped build the Proxmox infrastructure, containerised services and automatic scale-up and scale-down.',
+          'Integrated an external API and worked in English with the people involved.'
+        ]
+      },
+      {
+        period: '2024 – now',
+        org: 'Independent',
+        role: 'Full-stack developer',
+        summary: 'Around 30 projects, from the first call to delivery.',
+        points: [
+          'Frontend, backend, APIs and databases.',
+          'Taking over existing code: refactoring, bug fixing, performance.',
+          'Client conversations, planning, technical trade-offs and documentation.'
+        ]
+      },
+      {
+        period: 'Apr 2024 – Mar 2025',
+        org: '42',
+        role: 'Technical mentor',
+        summary: 'Daily help for dozens of software students.',
+        points: ['Debugging, problem analysis and sharing good practice.', 'Helped organise events and set up exams.']
+      },
+      {
+        period: 'Sep 2021 – Jul 2023',
+        org: 'Work-study placement',
+        role: 'Full-stack developer',
+        summary: 'Designed and shipped a cemetery management platform, then maintained business applications running in production.',
+        points: ['Fixes and new features, from understanding the need to release.', 'Worked with both technical and business teams.']
+      }
+    ]
+  },
+  method: {
+    title: 'Method',
+    intro: 'How I run a project when I am the one holding the plan.',
+    items: [
+      { title: 'Scope before code', body: 'Turn a vague request into a short list of things that can be built, checked and shipped. Write down what is out, too.' },
+      { title: 'Priorities in the open', body: 'One ordered list everyone can see. When something moves up, something moves down, and people know why.' },
+      { title: 'Risks early', body: 'Name what could go wrong in week one, then look at it weekly instead of at the deadline.' },
+      { title: 'Boring releases', body: 'CI/CD, logs and monitoring, so shipping is routine and failures are visible.' },
+      { title: 'Docs that get read', body: 'Short, current, and next to the code.' }
+    ]
+  },
+  projects: {
+    title: 'Projects',
+    intro: 'Most of what I build in the open lives on GitHub.',
+    cta: 'Browse on GitHub'
+  },
+  contact: {
+    title: 'Contact',
+    body: 'The fastest way to reach me is Discord. The code is on GitHub.',
+    discord: 'Message me on Discord',
+    github: 'GitHub profile'
+  },
+  footer: { built: 'Built with Gambrel, Bun and TypeScript.' }
 }
