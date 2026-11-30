@@ -1,0 +1,15 @@
+import { serve } from '@gambrel/bun'
+import { createApplication } from './app.ts'
+import { loadEnv } from './server/env.ts'
+
+const env = loadEnv()
+const app = createApplication({ development: env.development, entry: '/assets/client.js', clientDir: env.clientDir, publicDir: env.publicDir })
+const server = serve(app, { port: env.port, hostname: env.host, development: env.development })
+
+console.log(`Listening on ${server.url.href} (assets ${env.clientDir}, public ${env.publicDir})`)
+
+for (const signal of ['SIGINT', 'SIGTERM'] as const) {
+  process.on(signal, () => {
+    void server.stop().then(() => process.exit(0))
+  })
+}

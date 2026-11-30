@@ -1,0 +1,38 @@
+:root {
+  --bg: #0b0a0b;
+  --fg: #e9e4e5;
+  --dim: #8a8284;
+  --rose: #f2c4cf;
+  --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--mono);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+}
+
+.boot {
+  padding: max(2rem, env(safe-area-inset-top)) 1.5rem;
+}
+
+.boot h1 {
+  color: var(--rose);
+  font-weight: 400;
+  margin: 0 0 0.5rem;
+}
+
+.boot p {
+  color: var(--dim);
+  margin: 0;
+}

@@ -1,0 +1,27 @@
+{
+  "name": "thenolle.com",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "bun scripts/generate.ts",
+    "build": "bun scripts/build.ts",
+    "dev": "bun --watch scripts/dev.ts",
+    "start": "NODE_ENV=production bun dist/server/index.js",
+    "check": "bun run generate && tsc -p tsconfig.json",
+    "test": "bun run generate && bun test"
+  },
+  "dependencies": {
+    "@gambrel/browser": "^0.2.3",
+    "@gambrel/bun": "^0.2.3",
+    "@gambrel/compiler": "^0.2.3",
+    "@gambrel/core": "^0.2.3",
+    "@gambrel/reactivity": "^0.2.3",
+    "@gambrel/router": "^0.2.3",
+    "@gambrel/ssr": "^0.2.3",
+    "@gambrel/view": "^0.2.3"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "typescript": "^7.0.2"
+  }
+}
