@@ -1,8 +1,11 @@
 import { describe, expect, test } from 'bun:test'
 import { createApplication } from '../src/app.ts'
 import { ramp } from '../src/ascii/atlas.ts'
+import { channelIds } from '../src/ascii/channels.ts'
 import { gridFor } from '../src/ascii/grid.ts'
 import { glslGlyph, glslScene, glslVertex, glyphWgsl, sceneWgsl } from '../src/ascii/shaders.ts'
+import { locales } from '../src/i18n/locales.ts'
+import { messages } from '../src/i18n/messages.ts'
 
 const app = createApplication({
   development: false,
@@ -34,6 +37,13 @@ describe('glyph ramp', () => {
   })
 })
 
+describe('channels', () => {
+  test('ids are unique and every language names every channel', () => {
+    expect(new Set(channelIds).size).toBe(channelIds.length)
+    for (const code of locales) for (const id of channelIds) expect(messages[code].channels[id].trim()).not.toBe('')
+  })
+})
+
 describe('shaders', () => {
   test('glsl sources start with the version line', () => {
     for (const source of [glslVertex, glslScene, glslGlyph]) expect(source.startsWith('#version 300 es')).toBe(true)
@@ -45,6 +55,11 @@ describe('shaders', () => {
       expect(source).toContain('fn fs(')
     }
   })
+
+  test('the screen texture size is shared by both shader languages', () => {
+    expect(sceneWgsl).toContain('const SW: f32 = 48.0;')
+    expect(glslScene).toContain('const float SW = 48.0;')
+  })
 })
 
 describe('hero fallback', () => {
@@ -52,7 +67,7 @@ describe('hero fallback', () => {
     const html = await (await get('/')).text()
     expect(html).toContain('data-ascii="crt"')
     expect(html).toContain('aria-label="A 3D television drawn in ASCII.')
-    expect(html).toContain('drag to spin')
+    expect(html).toContain('drag to rotate')
     const french = await (await get('/?lang=fr')).text()
     expect(french).toContain('glisser pour tourner')
   })

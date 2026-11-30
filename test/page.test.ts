@@ -32,9 +32,22 @@ describe('page', () => {
     expect(html.match(/<h1[\s>]/g)?.length).toBe(1)
   })
 
-  test('language switch links every locale', async () => {
+  test('the language switch is a form that never links to a query string', async () => {
     const html = await (await get('/')).text()
-    for (const code of locales) expect(html).toContain(`href="?lang=${code}"`)
+    expect(html).toContain('action="/api/language"')
+    for (const code of locales) expect(html).toContain(`name="lang" value="${code}"`)
+    expect(html).not.toContain('href="?lang=')
+  })
+
+  test('every section has a share button', async () => {
+    const html = await (await get('/')).text()
+    for (const id of ['about', 'stack', 'journey', 'method', 'projects', 'contact']) expect(html).toContain(`data-share="${id}"`)
+  })
+
+  test('projects fall back to a message and a link when GitHub is unreachable', async () => {
+    const html = await (await get('/')).text()
+    expect(html).toContain(messages.en.projects.empty)
+    expect(html).toContain('tab=repositories')
   })
 
   test('contains no email address or phone number', async () => {
@@ -52,8 +65,7 @@ describe('page', () => {
   })
 
   test('every locale has the same shape', () => {
-    const shape = (value: unknown): unknown =>
-      Array.isArray(value) ? value.map(shape) : typeof value === 'object' && value !== null ? Object.fromEntries(Object.entries(value).map(([key, item]) => [key, shape(item)])) : typeof value
+    const shape = (value: unknown): unknown => Array.isArray(value) ? value.map(shape) : typeof value === 'object' && value !== null ? Object.fromEntries(Object.entries(value).map(([key, item]) => [key, shape(item)])) : typeof value
     const [first, ...rest] = locales
     if (first === undefined) throw new Error('no locales')
     for (const code of rest) expect(shape(messages[code])).toEqual(shape(messages[first]))
