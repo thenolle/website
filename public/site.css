@@ -676,3 +676,7 @@ ol {
   font-size: 0.72rem;
   color: var(--dim);
 }
+
+html:not(.js) .share {
+  display: none;
+}

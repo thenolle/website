@@ -53,9 +53,20 @@ async function share(button: HTMLElement): Promise<void> {
   setTimeout(() => delete button.dataset['state'], 2000)
 }
 
+function submitNatively(form: HTMLFormElement, submitter: HTMLElement | null): void {
+  form.removeAttribute('data-language')
+  if (submitter instanceof HTMLButtonElement) form.requestSubmit(submitter)
+  else form.requestSubmit()
+}
+
 export function installNavigation(): void {
+  document.documentElement.classList.add('js')
   const landing = cleanAddress()
   if (landing !== '') requestAnimationFrame(() => scrollToSection(landing, false))
+  window.addEventListener('hashchange', () => {
+    const id = cleanAddress()
+    if (id !== '') scrollToSection(id, false)
+  })
   document.addEventListener('click', (event) => {
     const target = event.target as Element | null
     if (target === null) return
@@ -74,11 +85,10 @@ export function installNavigation(): void {
     const form = event.target
     if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-language')) return
     event.preventDefault()
-    void fetch(form.action, {
-      method: 'POST',
-      body: new FormData(form, event.submitter),
-      headers: { 'x-language-switch': '1' },
-      credentials: 'same-origin'
-    }).then((response) => (response.ok ? location.reload() : form.submit())).catch(() => form.submit())
+    const submitter = event.submitter
+    void fetch(form.action, { method: 'POST', body: new FormData(form, submitter), headers: { 'x-language-switch': '1' }, credentials: 'same-origin' }).then((response) => {
+      if (response.ok) location.reload()
+      else submitNatively(form, submitter)
+    }).catch(() => submitNatively(form, submitter))
   })
 }

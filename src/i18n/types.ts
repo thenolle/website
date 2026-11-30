@@ -1,4 +1,4 @@
-import type { ChannelId } from '../ascii/channels'
+import type { ChannelId } from '../ascii/channels.ts'
 
 export interface Entry {
   readonly period: string
