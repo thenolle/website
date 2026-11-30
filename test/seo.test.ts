@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { createApplication } from '../src/app.ts'
+import { messages } from '../src/i18n/messages.ts'
 
 const app = createApplication({
   development: false,
@@ -55,6 +56,21 @@ describe('language', () => {
 })
 
 describe('metadata', () => {
+  test('a shared section gets its own title, card and address, and stays out of the index', async () => {
+    const html = await (await get('/?s=projects')).text()
+    expect(html).toContain(`<title>${messages.en.projects.title} · Nolly</title>`)
+    expect(html).toContain('property="og:image" content="https://thenolle.com/og/en-projects.png"')
+    expect(html).toContain('rel="canonical" href="https://thenolle.com/?s=projects"')
+    expect(html).toContain('name="robots" content="noindex')
+    expect(await (await get('/?s=projects&lang=fr')).text()).toContain('/og/fr-projects.png')
+  })
+
+  test('an unknown section falls back to the home page metadata', async () => {
+    const html = await (await get('/?s=nothing')).text()
+    expect(html).toContain('property="og:image" content="https://thenolle.com/og/en.png"')
+    expect(html).toContain('name="robots" content="index, follow')
+  })
+
   test('open graph and hreflang are complete', async () => {
     const html = await (await get('/')).text()
     expect(html).toContain('property="og:title"')

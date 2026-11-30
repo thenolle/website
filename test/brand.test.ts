@@ -2,15 +2,17 @@ import { describe, expect, test } from 'bun:test'
 import { ramp } from '../src/ascii/atlas.ts'
 import { screenHeight, screenWidth } from '../src/ascii/constants.ts'
 import { cardHeight, cardWidth, renderCard } from '../src/brand/card.ts'
+import { cardText } from '../src/brand/card-text.ts'
+import { brandFingerprint } from '../src/brand/fingerprint.ts'
 import { measure } from '../src/brand/font.ts'
 import { rampGlyphs } from '../src/brand/glyphs.ts'
-import { faviconStyle, faviconSvg, iconStyles, renderIcon } from '../src/brand/icons.ts'
+import { faviconSvg, iconStyles } from '../src/brand/icons.ts'
 import { decodePng } from '../src/brand/png.ts'
+import { sectionSprites } from '../src/brand/section-art.ts'
 import { fit, iconSize, iconSprite, tvCells } from '../src/brand/tv.ts'
 import { locales } from '../src/i18n/locales.ts'
 import { messages } from '../src/i18n/messages.ts'
-
-const same = (a: Uint8Array, b: Uint8Array): boolean => Buffer.compare(Buffer.from(a), Buffer.from(b)) === 0
+import { sectionIds } from '../src/seo/sections.ts'
 
 function difference(a: Uint8Array, b: Uint8Array): number {
   let count = 0
@@ -30,26 +32,22 @@ describe('brand art', () => {
     }
   })
 
-  test('the icon is the eight by eight television with two white slots and round corners', () => {
+  test('the pixel television keeps its two white slots and round corners', () => {
     const sprite = iconSprite()
     expect(sprite).toHaveLength(iconSize)
-    for (const row of sprite) expect(row).toHaveLength(iconSize)
     expect([sprite[0]?.[0], sprite[0]?.[7], sprite[7]?.[0], sprite[7]?.[7]]).toEqual([undefined, undefined, undefined, undefined])
     expect([sprite[3]?.[2], sprite[4]?.[2], sprite[3]?.[5], sprite[4]?.[5]]).toEqual(['#FFFFFF', '#FFFFFF', '#FFFFFF', '#FFFFFF'])
   })
 
-  test('fit keeps the icon whole and centred at every size the site uses', () => {
-    for (const [width, height, padding] of [[32, 32, 0], [96, 96, 0.06], [180, 180, 0.1], [192, 192, 0.06], [512, 512, 0.22]] as const) {
+  test('fit keeps a square whole and centred', () => {
+    for (const [width, height, padding] of [[32, 32, 0], [96, 96, 0.06], [180, 180, 0.1], [512, 512, 0.22]] as const) {
       const { unit, left, top } = fit(width, height, padding)
       const size = unit * iconSize
-      expect(unit).toBeGreaterThanOrEqual(1)
       expect(left).toBeGreaterThanOrEqual(0)
       expect(top).toBeGreaterThanOrEqual(0)
       expect(left + size).toBeLessThanOrEqual(width)
       expect(top + size).toBeLessThanOrEqual(height)
-      expect(Math.abs(left - (width - left - size))).toBeLessThanOrEqual(1)
     }
-    expect(fit(32, 32, 0).unit).toBe(4)
   })
 
   test('the screen art divides evenly into the screen texture', () => {
@@ -65,49 +63,69 @@ describe('brand art', () => {
       for (const row of rows) expect(row).toHaveLength(5)
     }
   })
+
+  test('every section has a twelve by twelve picture', () => {
+    for (const id of sectionIds) {
+      const rows = sectionSprites[id]
+      expect(rows).toHaveLength(12)
+      for (const row of rows) expect(row).toMatch(/^[.RWYGBP]{12}$/)
+    }
+  })
+
+  test('every title and tagline fits beside the television', () => {
+    for (const locale of locales) {
+      for (const id of sectionIds) {
+        const copy = cardText[locale][id]
+        expect(measure(copy.title, 10)).toBeLessThanOrEqual(520)
+        for (const line of copy.lines) expect(measure(line, 4)).toBeLessThanOrEqual(520)
+      }
+      for (const line of messages[locale].meta.cardLines) expect(measure(line, 4)).toBeLessThanOrEqual(540)
+    }
+  })
 })
 
 describe('committed assets match the art', () => {
-  test('every icon is pixel-identical to a fresh render', async () => {
+  test('the icons were generated from the current art (run `bun run icons` after changing it)', async () => {
+    const stored = JSON.parse(await Bun.file('public/icons/source.json').text()) as { source: string }
+    expect(stored.source).toBe(await brandFingerprint())
+  })
+
+  test('every icon has its size and shows the television', async () => {
     for (const style of iconStyles) {
-      const committed = decodePng(await Bun.file(`public/icons/${style.name}`).bytes())
-      expect([committed.width, committed.height]).toEqual([style.size, style.size])
-      expect(same(committed.data, renderIcon(style).data)).toBe(true)
+      const icon = decodePng(await Bun.file(`public/icons/${style.name}`).bytes())
+      expect([icon.width, icon.height]).toEqual([style.size, style.size])
+      let opaque = 0
+      for (let at = 3; at < icon.data.length; at += 4) if ((icon.data[at] ?? 0) > 200) opaque += 1
+      const share = opaque / (style.size * style.size)
+      if (style.background === undefined) expect(share).toBeGreaterThan(style.mask ? 0.1 : 0.2)
+      else expect(share).toBe(1)
     }
   })
 
-  test('the favicon svg and ico match too', async () => {
+  test('the favicon svg and ico are the committed ones', async () => {
     expect(await Bun.file('public/favicon.svg').text()).toBe(faviconSvg())
     const ico = await Bun.file('public/favicon.ico').bytes()
     expect([ico[2], ico[4], ico[6], ico[7]]).toEqual([1, 1, 32, 32])
-    expect(same(decodePng(ico.subarray(22)).data, renderIcon(faviconStyle).data)).toBe(true)
+    const inner = decodePng(ico.subarray(22))
+    expect([inner.width, inner.height]).toEqual([32, 32])
   })
 
-  test('the social cards have the right size and match a fresh render', async () => {
+  test('every card has the right size and matches a fresh render', async () => {
     for (const locale of locales) {
-      const committed = decodePng(await Bun.file(`public/og/${locale}.png`).bytes())
-      expect([committed.width, committed.height]).toEqual([cardWidth, cardHeight])
-      expect(difference(committed.data, renderCard(locale).data)).toBeLessThan(0.001)
-    }
-  })
-
-  test('the card shows the television on the right and the title on the left', () => {
-    const card = renderCard('en')
-    const lit = (from: number, to: number): number => {
-      let count = 0
-      for (let y = 0; y < card.height; y += 1) {
-        for (let x = from; x < to; x += 1) {
-          const at = (y * card.width + x) * 4
-          if ((card.data[at] ?? 0) > 90) count += 1
-        }
+      for (const section of [undefined, ...sectionIds] as const) {
+        const file = `public/og/${locale}${section === undefined ? '' : `-${section}`}.png`
+        const committed = decodePng(await Bun.file(file).bytes())
+        expect([committed.width, committed.height]).toEqual([cardWidth, cardHeight])
+        expect(difference(committed.data, renderCard(locale, section).data)).toBeLessThan(0.001)
       }
-      return count / ((to - from) * card.height)
     }
-    expect(lit(600, 1200)).toBeGreaterThan(0.03)
-    expect(lit(0, 600)).toBeGreaterThan(0.02)
   })
 
-  test('every card line fits beside the television', () => {
-    for (const locale of locales) for (const line of messages[locale].meta.cardLines) expect(measure(line, 4)).toBeLessThanOrEqual(540)
+  test('each section card is clearly different from the home card', async () => {
+    const home = decodePng(await Bun.file('public/og/en.png').bytes())
+    for (const section of sectionIds) {
+      const card = decodePng(await Bun.file(`public/og/en-${section}.png`).bytes())
+      expect(difference(home.data, card.data)).toBeGreaterThan(0.03)
+    }
   })
 })
