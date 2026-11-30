@@ -1,0 +1,59 @@
+import { describe, expect, test } from 'bun:test'
+import { createApplication } from '../src/app.ts'
+import { ramp } from '../src/ascii/atlas.ts'
+import { gridFor } from '../src/ascii/grid.ts'
+import { glslGlyph, glslScene, glslVertex, glyphWgsl, sceneWgsl } from '../src/ascii/shaders.ts'
+
+const app = createApplication({
+  development: false,
+  entry: '/assets/client.js',
+  clientDir: 'dist/client',
+  publicDir: 'public',
+  siteUrl: 'https://thenolle.com'
+})
+const get = (path: string): Promise<Response> => app.fetch(new Request(`https://thenolle.com${path}`))
+
+describe('grid', () => {
+  test('canvas size is a whole number of cells', () => {
+    for (const [width, height, dpr] of [[600, 480, 2], [320, 256, 3], [1000, 800, 1], [90, 70, 1]] as const) {
+      const grid = gridFor(width, height, dpr)
+      expect(grid.width).toBe(grid.cols * grid.gw)
+      expect(grid.height).toBe(grid.rows * grid.gh)
+      expect(grid.gh).toBe(grid.gw * 2)
+      expect(grid.dpr).toBeLessThanOrEqual(2)
+      expect(grid.cols).toBeGreaterThanOrEqual(16)
+      expect(grid.cols).toBeLessThanOrEqual(160)
+    }
+  })
+})
+
+describe('glyph ramp', () => {
+  test('starts with a space and has no duplicates', () => {
+    expect(ramp[0]).toBe(' ')
+    expect(new Set(ramp).size).toBe(ramp.length)
+  })
+})
+
+describe('shaders', () => {
+  test('glsl sources start with the version line', () => {
+    for (const source of [glslVertex, glslScene, glslGlyph]) expect(source.startsWith('#version 300 es')).toBe(true)
+  })
+
+  test('wgsl sources define both entry points', () => {
+    for (const source of [sceneWgsl, glyphWgsl]) {
+      expect(source).toContain('fn vs(')
+      expect(source).toContain('fn fs(')
+    }
+  })
+})
+
+describe('hero fallback', () => {
+  test('server html carries the static tv, its label and the hint', async () => {
+    const html = await (await get('/')).text()
+    expect(html).toContain('data-ascii="crt"')
+    expect(html).toContain('aria-label="A 3D television drawn in ASCII.')
+    expect(html).toContain('drag to spin')
+    const french = await (await get('/?lang=fr')).text()
+    expect(french).toContain('glisser pour tourner')
+  })
+})
