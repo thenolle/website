@@ -69,6 +69,25 @@ export interface Messages {
     readonly intro: string
     readonly items: readonly { readonly title: string; readonly body: string }[]
   }
-  readonly contact: { readonly title: string; readonly body: string; readonly discord: string; readonly github: string }
+  readonly contact: {
+    readonly title: string
+    readonly body: string
+    readonly discord: string
+    readonly github: string
+    readonly form: {
+      readonly name: string
+      readonly reply: string
+      readonly replyHint: string
+      readonly message: string
+      readonly send: string
+      readonly sending: string
+      readonly sent: string
+      readonly invalid: string
+      readonly rate: string
+      readonly unavailable: string
+      readonly privacy: string
+      readonly back: string
+    }
+  }
   readonly footer: { readonly built: string }
 }

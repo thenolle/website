@@ -143,19 +143,33 @@ export function Projects(props: { text: Messages; projects: ProjectsView | null 
 
 export function Contact(props: { text: Messages }): Child {
   const { contact, share } = props.text
+  const form = contact.form
   return (
     <Section id="contact" index="06" title={contact.title} share={share}>
       <p class="lead">{contact.body}</p>
       <p class="hero__actions">
-        {links.discord === '' ? null : (
-          <a class="btn btn--solid" href={links.discord} rel="noopener" data-contact="discord">
-            {contact.discord}
-          </a>
-        )}
-        <a class="btn" href={links.github} rel="noopener">
-          {contact.github}
-        </a>
+        {links.discord === '' ? null : <a class="btn btn--solid" href={links.discord} rel="noopener" data-contact="discord">{contact.discord}</a>}
+        <a class="btn" href={links.github} rel="noopener">{contact.github}</a>
       </p>
+      <form class="form" method="post" action="/api/contact" data-contact-form novalidate>
+        <div class="form__row">
+          <label for="contact-name">{form.name}</label>
+          <input id="contact-name" name="name" type="text" maxlength="60" autocomplete="name" />
+        </div>
+        <div class="form__row">
+          <label for="contact-reply">{form.reply}</label>
+          <input id="contact-reply" name="reply" type="text" maxlength="120" autocomplete="off" />
+          <small>{form.replyHint}</small>
+        </div>
+        <div class="form__row">
+          <label for="contact-message">{form.message}</label>
+          <textarea id="contact-message" name="message" rows="6" minlength="5" maxlength="2000" required></textarea>
+        </div>
+        <div class="trap" aria-hidden="true"><label>Leave this field empty <input name="website" type="text" tabindex="-1" autocomplete="off" /></label></div>
+        <button class="btn btn--solid" type="submit">{form.send}</button>
+        <p class="form__status" role="status" data-status data-sending={form.sending} data-sent={form.sent} data-invalid={form.invalid} data-rate={form.rate} data-unavailable={form.unavailable}></p>
+        <p class="form__privacy">{form.privacy}</p>
+      </form>
     </Section>
   )
 }

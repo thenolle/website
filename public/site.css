@@ -680,3 +680,93 @@ ol {
 html:not(.js) .share {
   display: none;
 }
+
+.form {
+  display: grid;
+  gap: 1rem;
+  max-width: 40rem;
+  margin-top: 1rem;
+}
+
+.form__row {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.form label {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--dim);
+}
+
+.form small {
+  color: var(--dim);
+  font-size: 0.78rem;
+}
+
+.form input,
+.form textarea {
+  width: 100%;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--panel);
+  color: var(--fg);
+  font: inherit;
+  font-size: 1rem;
+  resize: vertical;
+  transition: border-color 0.2s;
+}
+
+.form input:focus,
+  .form textarea:focus {
+  border-color: var(--rose);
+  outline: none;
+}
+
+.form button[type='submit'] {
+  justify-self: start;
+  cursor: pointer;
+}
+
+.form button[type='submit']:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.form__status {
+  min-height: 1.4em;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--dim);
+}
+
+.form__status[data-state='sent'] {
+  color: var(--rose);
+}
+
+.form__status[data-state='invalid'],
+.form__status[data-state='rate'],
+.form__status[data-state='unavailable'] {
+  color: #f08a9a;
+}
+
+.form__privacy {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--dim);
+}
+
+.trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.notice {
+  display: grid;
+  gap: 1.5rem;
+  padding-block: 6rem;
+}

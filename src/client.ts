@@ -1,5 +1,6 @@
 import { hydrateRoutes } from '@gambrel/browser'
 import { components, routes } from '../.gambrel/manifest.client.ts'
+import { installContact } from './client/contact.ts'
 import { installNavigation } from './client/navigation.ts'
 
 try {
@@ -9,3 +10,4 @@ try {
 }
 
 installNavigation()
+installContact()
