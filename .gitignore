@@ -3,3 +3,4 @@ dist
 .gambrel
 .data
 .env
+ci-report
