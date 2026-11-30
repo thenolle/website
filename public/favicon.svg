@@ -1,4 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="6" fill="#0b0a0b" />
-  <text x="16" y="23" font-family="monospace" font-size="20" text-anchor="middle" fill="#f2c4cf">n</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Nolly</title>
+  <polygon points="11.6,11.2 33,9.3 38.2,10.6 15.6,12.5" fill="#5f5963"/>
+  <polygon points="7.6,13.3 43.8,10.3 59.4,12.8 27.5,16.9" fill="#7a727f"/>
+  <polygon points="7.6,13.3 27.5,16.9 27.9,53.1 7.6,47.5" fill="#756d7a"/>
+  <polygon points="4.5,15.6 7.6,15.3 7.6,26.9 4.5,25.3" fill="#5c555f"/>
+  <polygon points="4.5,30.3 7.6,29.9 7.6,36.6 4.5,34.7" fill="#5c555f"/>
+  <polygon points="27.5,16.9 59.4,12.8 59.4,46.6 27.9,53.1" fill="#6b6370"/>
+  <polygon points="27.9,50.6 56.4,47.2 56.4,49.4 27.9,53.1" fill="#4d464f"/>
+  <polygon points="31.4,22.5 55.4,18.3 55.4,42.5 31.4,45.8" fill="#4a444c"/>
+  <polygon points="31.4,22.5 35,22 35,45.2 31.4,45.8" fill="#d8aee0"/>
+  <polygon points="35,22 38.6,21.6 38.6,44.7 35,45.2" fill="#b0dce0"/>
+  <polygon points="38.6,21.6 42.2,21.1 42.2,44.1 38.6,44.7" fill="#b4e3a8"/>
+  <polygon points="42.2,21.1 45.7,20.7 45.7,43.6 42.2,44.1" fill="#e2d6a8"/>
+  <polygon points="45.7,20.7 49.3,20.2 49.3,43 45.7,43.6" fill="#e2b090"/>
+  <polygon points="49.3,20.2 52.9,19.8 52.9,42.5 49.3,43" fill="#e09aa4"/>
+  <polygon points="35,30.5 38.6,30.2 38.6,38.8 35,39.1" fill="#e6e6e6"/>
+  <polygon points="45.7,28.9 49.3,28.6 49.3,37.6 45.7,37.8" fill="#e6e6e6"/>
 </svg>
