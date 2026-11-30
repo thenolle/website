@@ -1,0 +1,33 @@
+/** @jsxImportSource @gambrel/view */
+import type { Child } from '@gambrel/view'
+import { locales, type Locale } from '../i18n/locales.ts'
+import type { Messages } from '../i18n/types.ts'
+
+export function Nav(props: { text: Messages; locale: Locale }): Child {
+  const { text, locale } = props
+
+  return (
+    <header class="nav">
+      <div class="wrap nav__inner">
+        <a class="nav__brand" href="#top" aria-label="Nolly">
+          nolly<span aria-hidden="true">_</span>
+        </a>
+        <nav class="nav__links" aria-label={text.a11y.sections}>
+          <a href="#about">{text.nav.about}</a>
+          <a href="#stack">{text.nav.stack}</a>
+          <a href="#journey">{text.nav.journey}</a>
+          <a href="#method">{text.nav.method}</a>
+          <a href="#projects">{text.nav.projects}</a>
+          <a href="#contact">{text.nav.contact}</a>
+        </nav>
+        <nav class="nav__lang" aria-label={text.a11y.language}>
+          {locales.map((code) => (
+            <a href={`?lang=${code}`} lang={code} hreflang={code} aria-current={code === locale ? 'true' : null}>
+              {code.toUpperCase()}
+            </a>
+          ))}
+        </nav>
+      </div>
+    </header>
+  )
+}
