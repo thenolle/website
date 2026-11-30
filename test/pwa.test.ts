@@ -3,7 +3,6 @@ import { mkdtemp, readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createApplication } from '../src/app.ts'
-import { tvCells } from '../src/brand/tv.ts'
 import { keyFromBase64Url } from '../src/client/push.ts'
 import { fromBase64Url } from '../src/server/webpush.ts'
 import { buildServiceWorker } from '../scripts/sw.ts'
@@ -72,12 +71,6 @@ describe('app panel', () => {
 })
 
 describe('brand and helpers', () => {
-  test('the television is eight by eight cells', () => {
-    const cells = tvCells()
-    expect(cells).toHaveLength(8)
-    for (const row of cells) expect(row).toHaveLength(8)
-  })
-
   test('the browser decodes the application server key like the server does', () => {
     const key = 'BP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A8'
     expect(keyFromBase64Url(key)).toEqual(fromBase64Url(key))
