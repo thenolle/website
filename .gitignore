@@ -4,3 +4,4 @@ dist
 .data
 .env
 ci-report
+public/sw.js

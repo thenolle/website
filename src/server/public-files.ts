@@ -3,6 +3,7 @@ import { extname, relative, resolve, sep } from 'node:path'
 
 const types: Readonly<Record<string, string>> = {
   '.css': 'text/css; charset=utf-8',
+  '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.txt': 'text/plain; charset=utf-8',
@@ -13,7 +14,7 @@ const types: Readonly<Record<string, string>> = {
   '.ico': 'image/x-icon'
 }
 
-const revalidate = new Set(['.css', '.js', '.webmanifest', '.txt', '.xml'])
+const revalidate = new Set(['.css', '.html', '.js', '.webmanifest', '.txt', '.xml'])
 
 export function createPublicFiles(directory: string): (pathname: string, method: string) => Response | undefined {
   const root = resolve(directory)

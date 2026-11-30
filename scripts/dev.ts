@@ -1,6 +1,7 @@
 import { watch } from 'node:fs'
 import { join } from 'node:path'
 import { buildClient, loadConfig } from '@gambrel/compiler'
+import { buildServiceWorker } from './sw.ts'
 
 process.env['NODE_ENV'] = 'development'
 
@@ -9,6 +10,7 @@ const config = await loadConfig(root)
 
 async function rebuild(): Promise<void> {
   try {
+    await buildServiceWorker(root)
     const result = await buildClient({ root, config, mode: 'development' })
     console.log(`[gambrel] client rebuilt (${result.outputs.length} files); reload the page`)
   } catch (error) {
