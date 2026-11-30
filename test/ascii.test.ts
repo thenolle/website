@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { createApplication } from '../src/app.ts'
 import { ramp } from '../src/ascii/atlas.ts'
 import { channelIds } from '../src/ascii/channels.ts'
+import { screenHeight, screenWidth } from '../src/ascii/constants.ts'
 import { gridFor } from '../src/ascii/grid.ts'
 import { glslGlyph, glslScene, glslVertex, glyphWgsl, sceneWgsl } from '../src/ascii/shaders.ts'
 import { locales } from '../src/i18n/locales.ts'
@@ -61,8 +62,9 @@ describe('shaders', () => {
   })
 
   test('the screen texture size is shared by both shader languages', () => {
-    expect(sceneWgsl).toContain('const SW: f32 = 48.0;')
-    expect(glslScene).toContain('const float SW = 48.0;')
+    expect(sceneWgsl).toContain(`const SW: f32 = ${screenWidth}.0;`)
+    expect(glslScene).toContain(`const float SW = ${screenWidth}.0;`)
+    expect(sceneWgsl).toContain(`* ${screenHeight} +`)
   })
 })
 
