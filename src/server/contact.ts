@@ -1,11 +1,7 @@
 import type { Locale } from '../i18n/locales.ts'
 import { messages } from '../i18n/messages.ts'
 import { resolveLocale } from './language.ts'
-
-export interface RateRule {
-  readonly limit: number
-  readonly windowMs: number
-}
+import { limiter, visitor, type RateRule } from './limiter.ts'
 
 export interface ContactOptions {
   readonly webhook: string | undefined
@@ -42,29 +38,6 @@ function fieldsFrom(get: (key: string) => unknown): Fields {
     return typeof value === 'string' ? value : ''
   }
   return { name: text('name'), reply: text('reply'), message: text('message'), trap: text('website') }
-}
-
-function limiter(rule: RateRule, now: () => number): (key: string) => boolean {
-  const hits = new Map<string, number[]>()
-  return (key) => {
-    const time = now()
-    const recent = (hits.get(key) ?? []).filter((hit) => time - hit < rule.windowMs)
-    if (recent.length >= rule.limit) {
-      hits.set(key, recent)
-      return false
-    }
-    recent.push(time)
-    hits.set(key, recent)
-    if (hits.size > 2000) {
-      for (const [other, times] of hits) if (times.every((hit) => time - hit >= rule.windowMs)) hits.delete(other)
-    }
-    return true
-  }
-}
-
-function visitor(request: Request): string {
-  const last = request.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim()
-  return last === undefined || last === '' ? 'local' : last
 }
 
 function acknowledgement(locale: Locale, outcome: Outcome): Response {

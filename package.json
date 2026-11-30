@@ -10,7 +10,11 @@
     "check": "bun run generate && tsc -p tsconfig.json",
     "test": "bun run generate && bun test",
     "fonts": "bun scripts/fonts.ts",
-    "ci": "bun scripts/ci-report.ts"
+    "ci": "bun scripts/ci-report.ts",
+    "icons": "bun scripts/icons.ts",
+    "sw": "bun scripts/sw.ts",
+    "vapid": "bun scripts/vapid.ts",
+    "notify": "bun scripts/notify.ts"
   },
   "dependencies": {
     "@gambrel/browser": "^0.2.3",
