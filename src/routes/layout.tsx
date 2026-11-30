@@ -1,21 +1,54 @@
 /** @jsxImportSource @gambrel/view */
-import type { LayoutProps, RouteParams } from '@gambrel/router'
-import type { Child } from '@gambrel/view'
+import type { LayoutProps, LoaderData, RouteParams } from '@gambrel/router'
+import { raw, type Child } from '@gambrel/view'
+import { messages } from '../i18n/messages.ts'
+import type { loader } from './layout.server.ts'
 
-export default function RootLayout(props: LayoutProps<RouteParams, null>): Child {
+export default function RootLayout(props: LayoutProps<RouteParams, LoaderData<typeof loader>>): Child {
+  const { head, locale } = props.data
+  const text = messages[locale]
+
   return (
-    <html lang="en">
+    <html lang={head.lang} dir={head.dir}>
       <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <meta name="color-scheme" content="dark" />
         <meta name="theme-color" content="#0b0a0b" />
-        <title>Nolly</title>
+        <title>{head.title}</title>
+        <meta name="description" content={head.description} />
+        <meta name="author" content="Nolly" />
+        <meta name="robots" content="index, follow, max-image-preview:large" />
+        <link rel="canonical" href={head.canonical} />
+        {head.alternates.map((link) => <link rel="alternate" hreflang={link.hreflang} href={link.href} />)}
+
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content={head.siteName} />
+        <meta property="og:title" content={head.title} />
+        <meta property="og:description" content={head.description} />
+        <meta property="og:url" content={head.canonical} />
+        <meta property="og:locale" content={head.ogLocale} />
+        {head.ogAlternates.map((value) => (
+          <meta property="og:locale:alternate" content={value} />
+        ))}
+        <meta property="og:image" content={head.image} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content={head.imageAlt} />
+
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={head.title} />
+        <meta name="twitter:description" content={head.description} />
+        <meta name="twitter:image" content={head.image} />
+        <meta name="twitter:image:alt" content={head.imageAlt} />
+
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <link rel="stylesheet" href="/site.css" />
+        {head.jsonLd === '' ? null : <script type="application/ld+json">{raw(head.jsonLd.replaceAll('<', '\\u003c'))}</script>}
       </head>
       <body>
-        <main>{props.children}</main>
+        <a class="skip" href="#main">{text.a11y.skipToContent}</a>
+        <main id="main">{props.children}</main>
       </body>
     </html>
   )
