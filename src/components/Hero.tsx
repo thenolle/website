@@ -1,5 +1,7 @@
 /** @jsxImportSource @gambrel/view */
+import { onCleanup } from '@gambrel/reactivity'
 import type { Child } from '@gambrel/view'
+import { startTv } from '../ascii/tv.ts'
 import type { Messages } from '../i18n/types.ts'
 
 const art = [
@@ -15,6 +17,18 @@ const art = [
   '   |   o  ----------   |/',
   "   '-------------------'"
 ].join('\n')
+
+function mountArt(element: unknown, label: string): void {
+  const host = element as HTMLElement
+  let stop: (() => void) | undefined
+  const frame = requestAnimationFrame(() => {
+    stop = startTv(host, { label })
+  })
+  onCleanup(() => {
+    cancelAnimationFrame(frame)
+    stop?.()
+  })
+}
 
 export function Hero(props: { text: Messages }): Child {
   const { hero } = props.text
@@ -39,10 +53,15 @@ export function Hero(props: { text: Messages }): Child {
           </a>
         </p>
       </div>
-      <div class="hero__art" aria-hidden="true">
-        <pre class="ascii" data-ascii="crt">
-          {art}
-        </pre>
+      <div class="hero__stage">
+        <div class="hero__art" ref={(element: HTMLElement) => mountArt(element, hero.artLabel)}>
+          <pre class="ascii" data-ascii="crt" role="img" aria-label={hero.artLabel}>
+            {art}
+          </pre>
+        </div>
+        <p class="hero__hint" aria-hidden="true">
+          {hero.hint}
+        </p>
       </div>
     </section>
   )

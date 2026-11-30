@@ -32,6 +32,8 @@ export interface Messages {
     readonly after: string
     readonly primary: string
     readonly secondary: string
+    readonly artLabel: string
+    readonly hint: string
   }
   readonly about: { readonly title: string; readonly paragraphs: readonly string[] }
   readonly stack: {

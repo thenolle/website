@@ -230,9 +230,20 @@ ol {
   margin-top: 2rem;
 }
 
+.hero__stage {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: center;
+  min-width: 0;
+}
+
 .hero__art {
-  display: flex;
-  justify-content: center;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-height: 70svh;
+  aspect-ratio: 5 / 4;
 }
 
 .ascii {
@@ -243,18 +254,32 @@ ol {
   color: var(--rose-dim);
   white-space: pre;
   user-select: none;
-  animation: breathe 5s ease-in-out infinite;
 }
 
-@keyframes breathe {
-  0%,
-  100% {
-    opacity: 0.75;
-  }
-  
-  50% {
-    opacity: 1;
-  }
+.hero__art.is-live .ascii {
+  display: none;
+}
+
+.ascii-canvas {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ascii-canvas:active {
+  cursor: grabbing;
+}
+
+.hero__hint {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--dim);
 }
 
 /* buttons */

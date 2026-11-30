@@ -14,7 +14,9 @@ export const en: Messages = {
     accent: 'holds up',
     after: ', and keep the people building it pointed the same way.',
     primary: 'See the projects',
-    secondary: 'Get in touch'
+    secondary: 'Get in touch',
+    artLabel: 'A 3D television drawn in ASCII. Drag to rotate it, press to change the channel.',
+    hint: 'drag to spin · tap to change channel'
   },
   about: {
     title: 'About',

@@ -14,7 +14,9 @@ export const fr: Messages = {
     accent: 'tiennent la route',
     after: ", et j'aide les équipes à avancer dans le même sens.",
     primary: 'Voir les projets',
-    secondary: 'Me contacter'
+    secondary: 'Me contacter',
+    artLabel: 'Une télévision 3D dessinée en ASCII. Faites-la tourner en la faisant glisser, appuyez pour changer de chaîne.',
+    hint: 'glisser pour tourner · toucher pour changer de chaîne'
   },
   about: {
     title: 'À propos',
