@@ -30,9 +30,21 @@ export type ProjectView = {
 
 export type ProjectsView = { total: string; items: ProjectView[] }
 
+export interface Listed {
+  readonly name: string
+  readonly url: string
+  readonly description: string
+  readonly language: string
+  readonly stars: number
+  readonly forks: number
+  readonly pushedAt: string
+}
+
 export interface GithubOptions {
   readonly user: string
-  readonly featured: readonly string[]
+  readonly pinned: readonly string[]
+  readonly exclude: readonly string[]
+  readonly limit: number
   readonly fetch: typeof fetch
   readonly now: () => number
   readonly ttl: number
@@ -77,6 +89,38 @@ export function lastPage(link: string | null): number | undefined {
   return undefined
 }
 
+export function score(repo: Pick<Listed, 'stars' | 'forks' | 'pushedAt'>, now: number): number {
+  const days = (now - Date.parse(repo.pushedAt)) / 86_400_000
+  const recency = Number.isNaN(days) ? 0 : days < 30 ? 3 : days < 90 ? 2 : days < 365 ? 1 : 0
+  return repo.stars * 3 + repo.forks * 2 + recency
+}
+
+export function pick(candidates: readonly Listed[], pinned: readonly string[], limit: number, now: number): Listed[] {
+  const chosen: Listed[] = []
+  for (const name of pinned) {
+    const found = candidates.find((item) => item.name === name)
+    if (found !== undefined && !chosen.includes(found)) chosen.push(found)
+  }
+  const rest = candidates.filter((item) => !chosen.includes(item)).sort((a, b) => score(b, now) - score(a, now) || Date.parse(b.pushedAt) - Date.parse(a.pushedAt))
+  return [...chosen, ...rest].slice(0, limit)
+}
+
+function listed(item: unknown): Listed | undefined {
+  if (!isRecord(item) || item['private'] === true || item['fork'] === true || item['archived'] === true) return undefined
+  const name = text(item['name'])
+  const description = text(item['description']).trim()
+  if (name === '' || description === '') return undefined
+  return {
+    name,
+    url: text(item['html_url']),
+    description,
+    language: text(item['language']),
+    stars: whole(item['stargazers_count']),
+    forks: whole(item['forks_count']),
+    pushedAt: text(item['pushed_at'])
+  }
+}
+
 export function toView(snapshot: Snapshot, locale: string): ProjectsView {
   const numbers = new Intl.NumberFormat(locale)
   const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' })
@@ -103,7 +147,9 @@ export function toView(snapshot: Snapshot, locale: string): ProjectsView {
 export function createGithub(overrides: Partial<GithubOptions> = {}) {
   const options: GithubOptions = {
     user: repositories.user,
-    featured: repositories.featured,
+    pinned: repositories.pinned,
+    exclude: repositories.exclude,
+    limit: repositories.limit,
     fetch: globalThis.fetch,
     now: Date.now,
     ttl: 30 * 60_000,
@@ -112,13 +158,19 @@ export function createGithub(overrides: Partial<GithubOptions> = {}) {
     offline: process.env['GITHUB_OFFLINE'] === '1',
     ...overrides
   }
+
   const cache = new Map<string, Cached>()
   let snapshot: Snapshot | undefined
   let expires = 0
   let inflight: Promise<Snapshot | undefined> | undefined
+
   async function request(path: string): Promise<Cached> {
     const known = cache.get(path)
-    const headers: Record<string, string> = { accept: 'application/vnd.github+json', 'x-github-api-version': '2022-11-28', 'user-agent': `${options.user}-website` }
+    const headers: Record<string, string> = {
+      accept: 'application/vnd.github+json',
+      'x-github-api-version': '2022-11-28',
+      'user-agent': `${options.user}-website`
+    }
     if (known !== undefined) headers['if-none-match'] = known.etag
     const response = await options.fetch(`${api}${path}`, { headers, signal: AbortSignal.timeout(options.timeout) })
     if (response.status === 304 && known !== undefined) return known
@@ -127,32 +179,29 @@ export function createGithub(overrides: Partial<GithubOptions> = {}) {
     if (entry.etag !== '') cache.set(path, entry)
     return entry
   }
-  async function fetchRepo(name: string): Promise<Repo> {
-    const base = `/repos/${options.user}/${encodeURIComponent(name)}`
-    const [info, commits] = await Promise.all([request(base), request(`${base}/commits?per_page=1`)])
-    const body = info.body
-    if (!isRecord(body) || body['private'] === true) throw new Error(`${name} is not a public repository`)
+
+  async function withCommits(item: Listed): Promise<Repo> {
+    const commits = await request(`/repos/${options.user}/${encodeURIComponent(item.name)}/commits?per_page=1`)
     const latest: unknown = Array.isArray(commits.body) ? commits.body[0] : undefined
     const commit = isRecord(latest) ? latest['commit'] : undefined
     const committer = isRecord(commit) ? commit['committer'] : undefined
-    const count = lastPage(commits.link) ?? (Array.isArray(commits.body) ? commits.body.length : 0)
     return {
-      name: text(body['name']) || name,
-      url: text(body['html_url']),
-      description: text(body['description']),
-      language: text(body['language']),
-      stars: whole(body['stargazers_count']),
-      forks: whole(body['forks_count']),
-      commits: count,
-      pushedAt: text(body['pushed_at']),
+      ...item,
+      commits: lastPage(commits.link) ?? (Array.isArray(commits.body) ? commits.body.length : 0),
       lastCommit: isRecord(committer) ? text(committer['date']) : ''
     }
   }
+
   async function load(): Promise<Snapshot> {
-    const [profile, results] = await Promise.all([
+    const [profile, list] = await Promise.all([
       request(`/users/${options.user}`).catch(() => undefined),
-      Promise.allSettled(options.featured.map(fetchRepo))
+      request(`/users/${options.user}/repos?per_page=100&sort=pushed&type=owner`)
     ])
+    const excluded = new Set(options.exclude)
+    const candidates = (Array.isArray(list.body) ? list.body : []).map(listed).filter((item): item is Listed => item !== undefined && !excluded.has(item.name))
+    const chosen = pick(candidates, options.pinned, options.limit, options.now())
+
+    const results = await Promise.allSettled(chosen.map(withCommits))
     const repos: Repo[] = []
     for (const result of results) {
       if (result.status === 'fulfilled') repos.push(result.value)
@@ -160,8 +209,9 @@ export function createGithub(overrides: Partial<GithubOptions> = {}) {
     }
     if (repos.length === 0) throw new Error('GitHub returned no public repository')
     const total = profile !== undefined && isRecord(profile.body) ? whole(profile.body['public_repos']) : 0
-    return { fetchedAt: new Date(options.now()).toISOString(), total: total || repos.length, repos }
+    return { fetchedAt: new Date(options.now()).toISOString(), total: total || candidates.length, repos }
   }
+
   async function persist(next: Snapshot): Promise<void> {
     if (options.file === undefined) return
     try {
@@ -171,10 +221,12 @@ export function createGithub(overrides: Partial<GithubOptions> = {}) {
       console.warn('[github] could not write the cache file', error)
     }
   }
+
   const restored: Promise<void> = options.file === undefined || options.offline ? Promise.resolve() : readFile(options.file, 'utf8').then((raw) => {
     const parsed: unknown = JSON.parse(raw)
     if (isSnapshot(parsed) && snapshot === undefined) snapshot = parsed
   }).catch(() => undefined)
+
   function refresh(): Promise<Snapshot | undefined> {
     inflight ??= load().then((next) => {
       snapshot = next
@@ -190,6 +242,7 @@ export function createGithub(overrides: Partial<GithubOptions> = {}) {
     })
     return inflight
   }
+
   async function get(): Promise<Snapshot | undefined> {
     if (options.offline) return undefined
     await restored
@@ -197,6 +250,7 @@ export function createGithub(overrides: Partial<GithubOptions> = {}) {
     const pending = refresh()
     return snapshot ?? pending
   }
+
   return { get, warm: (): void => void get() }
 }
 

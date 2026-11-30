@@ -10,5 +10,7 @@ export const links: Links = {
 
 export const repositories = {
   user: 'thenolle',
-  featured: ['gambrel', 'wayfarer', 'cairn', 'scour', 'scantling', 'strata', 'aetherbound']
-} as const
+  pinned: [] as readonly string[],
+  exclude: ['thenolle'] as readonly string[],
+  limit: 9
+}
