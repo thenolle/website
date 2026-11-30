@@ -2,6 +2,7 @@ import { staticFiles } from '@gambrel/bun'
 import { createApp, json, type App, type Context } from '@gambrel/core'
 import { createDocumentHandler } from '@gambrel/ssr'
 import { components, hooks, routes } from '../.gambrel/manifest.server.ts'
+import { createContact, type ContactOverrides } from './server/contact.ts'
 import { secure } from './server/headers.ts'
 import { localize, switchLanguage } from './server/language.ts'
 import { createPublicFiles } from './server/public-files.ts'
@@ -13,6 +14,7 @@ export interface ApplicationOptions {
   readonly clientDir: string
   readonly publicDir: string
   readonly siteUrl: string
+  readonly contact?: ContactOverrides
 }
 
 const xml = { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' }
@@ -22,6 +24,7 @@ export function createApplication(options: ApplicationOptions): App {
   const documents = createDocumentHandler<Context>({ routes, components, hooks, entry: options.entry, development: options.development })
   const publicFile = createPublicFiles(options.publicDir)
   const secureCookie = options.siteUrl.startsWith('https:')
+  const contact = createContact(new URL(options.siteUrl).origin, options.contact)
   return createApp({ development: options.development })
     .use(async (_context, next) => secure(await next()))
     .use(async (context, next) => localize(context.url, await next(), secureCookie))
@@ -29,6 +32,7 @@ export function createApplication(options: ApplicationOptions): App {
     .use(staticFiles({ directory: options.clientDir, prefix: '/assets' }))
     .get('/api/health', () => json({ ok: true }))
     .post('/api/language', (context) => switchLanguage(context.request, options.siteUrl))
+    .post('/api/contact', (context) => contact(context.request))
     .get('/robots.txt', () => new Response(robotsTxt(options.siteUrl), { headers: plain }))
     .get('/sitemap.xml', () => new Response(sitemapXml(options.siteUrl), { headers: xml }))
     .notFound((context) => documents.handle(context.request, context))
