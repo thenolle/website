@@ -1,0 +1,203 @@
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { dirname } from 'node:path'
+import { repositories } from '../config/site.ts'
+
+export type Repo = {
+  name: string
+  url: string
+  description: string
+  language: string
+  stars: number
+  forks: number
+  commits: number
+  pushedAt: string
+  lastCommit: string
+}
+
+export type Snapshot = { fetchedAt: string; total: number; repos: Repo[] }
+
+export type ProjectView = {
+  name: string
+  url: string
+  description: string
+  language: string
+  stars: string
+  forks: string
+  commits: string
+  updated: string
+  lastCommit: string
+}
+
+export type ProjectsView = { total: string; items: ProjectView[] }
+
+export interface GithubOptions {
+  readonly user: string
+  readonly featured: readonly string[]
+  readonly fetch: typeof fetch
+  readonly now: () => number
+  readonly ttl: number
+  readonly timeout: number
+  readonly file: string | undefined
+  readonly offline: boolean
+}
+
+type Json = Record<string, unknown>
+type Cached = { etag: string; body: unknown; link: string | null }
+
+const api = 'https://api.github.com'
+const stringKeys = ['name', 'url', 'description', 'language', 'pushedAt', 'lastCommit'] as const
+const numberKeys = ['stars', 'forks', 'commits'] as const
+
+const isRecord = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value)
+const text = (value: unknown): string => (typeof value === 'string' ? value : '')
+const whole = (value: unknown): number => (typeof value === 'number' && Number.isFinite(value) ? Math.max(0, Math.trunc(value)) : 0)
+
+function isSnapshot(value: unknown): value is Snapshot {
+  if (!isRecord(value) || typeof value['fetchedAt'] !== 'string' || typeof value['total'] !== 'number') return false
+  const repos = value['repos']
+  return (
+    Array.isArray(repos) &&
+    repos.every((repo: unknown) => isRecord(repo) && stringKeys.every((key) => typeof repo[key] === 'string') && numberKeys.every((key) => typeof repo[key] === 'number'))
+  )
+}
+
+export function lastPage(link: string | null): number | undefined {
+  if (link === null) return undefined
+  for (const part of link.split(',')) {
+    if (!/rel="last"/.test(part)) continue
+    const target = /<([^>]+)>/.exec(part)?.[1]
+    if (target === undefined) continue
+    try {
+      const page = Number(new URL(target).searchParams.get('page'))
+      if (Number.isInteger(page) && page > 0) return page
+    } catch {
+      continue
+    }
+  }
+  return undefined
+}
+
+export function toView(snapshot: Snapshot, locale: string): ProjectsView {
+  const numbers = new Intl.NumberFormat(locale)
+  const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' })
+  const day = (iso: string): string => {
+    const time = Date.parse(iso)
+    return Number.isNaN(time) ? '' : dates.format(time)
+  }
+  return {
+    total: numbers.format(snapshot.total),
+    items: snapshot.repos.map((repo) => ({
+      name: repo.name,
+      url: repo.url,
+      description: repo.description,
+      language: repo.language,
+      stars: numbers.format(repo.stars),
+      forks: numbers.format(repo.forks),
+      commits: numbers.format(repo.commits),
+      updated: day(repo.pushedAt),
+      lastCommit: day(repo.lastCommit)
+    }))
+  }
+}
+
+export function createGithub(overrides: Partial<GithubOptions> = {}) {
+  const options: GithubOptions = {
+    user: repositories.user,
+    featured: repositories.featured,
+    fetch: globalThis.fetch,
+    now: Date.now,
+    ttl: 30 * 60_000,
+    timeout: 5000,
+    file: '.data/github.json',
+    offline: process.env['GITHUB_OFFLINE'] === '1',
+    ...overrides
+  }
+  const cache = new Map<string, Cached>()
+  let snapshot: Snapshot | undefined
+  let expires = 0
+  let inflight: Promise<Snapshot | undefined> | undefined
+  async function request(path: string): Promise<Cached> {
+    const known = cache.get(path)
+    const headers: Record<string, string> = { accept: 'application/vnd.github+json', 'x-github-api-version': '2022-11-28', 'user-agent': `${options.user}-website` }
+    if (known !== undefined) headers['if-none-match'] = known.etag
+    const response = await options.fetch(`${api}${path}`, { headers, signal: AbortSignal.timeout(options.timeout) })
+    if (response.status === 304 && known !== undefined) return known
+    if (!response.ok) throw new Error(`GitHub answered ${response.status} for ${path}`)
+    const entry: Cached = { etag: response.headers.get('etag') ?? '', body: await response.json(), link: response.headers.get('link') }
+    if (entry.etag !== '') cache.set(path, entry)
+    return entry
+  }
+  async function fetchRepo(name: string): Promise<Repo> {
+    const base = `/repos/${options.user}/${encodeURIComponent(name)}`
+    const [info, commits] = await Promise.all([request(base), request(`${base}/commits?per_page=1`)])
+    const body = info.body
+    if (!isRecord(body) || body['private'] === true) throw new Error(`${name} is not a public repository`)
+    const latest: unknown = Array.isArray(commits.body) ? commits.body[0] : undefined
+    const commit = isRecord(latest) ? latest['commit'] : undefined
+    const committer = isRecord(commit) ? commit['committer'] : undefined
+    const count = lastPage(commits.link) ?? (Array.isArray(commits.body) ? commits.body.length : 0)
+    return {
+      name: text(body['name']) || name,
+      url: text(body['html_url']),
+      description: text(body['description']),
+      language: text(body['language']),
+      stars: whole(body['stargazers_count']),
+      forks: whole(body['forks_count']),
+      commits: count,
+      pushedAt: text(body['pushed_at']),
+      lastCommit: isRecord(committer) ? text(committer['date']) : ''
+    }
+  }
+  async function load(): Promise<Snapshot> {
+    const [profile, results] = await Promise.all([
+      request(`/users/${options.user}`).catch(() => undefined),
+      Promise.allSettled(options.featured.map(fetchRepo))
+    ])
+    const repos: Repo[] = []
+    for (const result of results) {
+      if (result.status === 'fulfilled') repos.push(result.value)
+      else console.warn('[github]', result.reason)
+    }
+    if (repos.length === 0) throw new Error('GitHub returned no public repository')
+    const total = profile !== undefined && isRecord(profile.body) ? whole(profile.body['public_repos']) : 0
+    return { fetchedAt: new Date(options.now()).toISOString(), total: total || repos.length, repos }
+  }
+  async function persist(next: Snapshot): Promise<void> {
+    if (options.file === undefined) return
+    try {
+      await mkdir(dirname(options.file), { recursive: true })
+      await writeFile(options.file, JSON.stringify(next))
+    } catch (error) {
+      console.warn('[github] could not write the cache file', error)
+    }
+  }
+  const restored: Promise<void> = options.file === undefined || options.offline ? Promise.resolve() : readFile(options.file, 'utf8').then((raw) => {
+    const parsed: unknown = JSON.parse(raw)
+    if (isSnapshot(parsed) && snapshot === undefined) snapshot = parsed
+  }).catch(() => undefined)
+  function refresh(): Promise<Snapshot | undefined> {
+    inflight ??= load().then((next) => {
+      snapshot = next
+      expires = options.now() + options.ttl
+      void persist(next)
+      return next
+    }, (error: unknown) => {
+      expires = options.now() + 60_000
+      console.warn('[github] refresh failed, keeping the previous data', error)
+      return snapshot
+    }).finally(() => {
+      inflight = undefined
+    })
+    return inflight
+  }
+  async function get(): Promise<Snapshot | undefined> {
+    if (options.offline) return undefined
+    await restored
+    if (snapshot !== undefined && options.now() < expires) return snapshot
+    const pending = refresh()
+    return snapshot ?? pending
+  }
+  return { get, warm: (): void => void get() }
+}
+
+export const github = createGithub()

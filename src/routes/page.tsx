@@ -16,7 +16,7 @@ export default function HomePage(props: PageProps<RouteParams, LoaderData<typeof
       <Stack text={text} />
       <Journey text={text} />
       <Method text={text} />
-      <Projects text={text} />
+      <Projects text={text} projects={props.data.projects} />
       <Contact text={text} />
     </>
   )

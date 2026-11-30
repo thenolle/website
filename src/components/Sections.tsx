@@ -2,8 +2,9 @@
 import type { Child } from '@gambrel/view'
 import { links } from '../config/site.ts'
 import type { Messages } from '../i18n/types.ts'
+import type { ProjectsView } from '../server/github.ts'
 
-function Section(props: { id: string; index: string; title: string; share: Messages['share']; children?: Child }): Child {
+export function Section(props: { id: string; index: string; title: string; share: Messages['share']; children?: Child }): Child {
   return (
     <section class="section wrap" id={props.id} aria-labelledby={`${props.id}-title`}>
       <div class="section__head">
@@ -23,8 +24,6 @@ function Section(props: { id: string; index: string; title: string; share: Messa
     </section>
   )
 }
-
-export { Section }
 
 export function About(props: { text: Messages }): Child {
   const { about, share } = props.text
@@ -97,6 +96,47 @@ export function Method(props: { text: Messages }): Child {
           </li>
         ))}
       </ol>
+    </Section>
+  )
+}
+
+export function Projects(props: { text: Messages; projects: ProjectsView | null }): Child {
+  const { projects: copy, share } = props.text
+  const list = props.projects
+  return (
+    <Section id="projects" index="05" title={copy.title} share={share}>
+      <p class="muted">{copy.intro}</p>
+      {list === null || list.items.length === 0 ? <p class="muted">{copy.empty}</p> : (
+        <>
+          <p class="muted">{copy.summary.replace('{count}', list.total)}</p>
+          <div class="grid">
+            {list.items.map((item) => (
+              <article class="panel project">
+                <h3 class="project__name">
+                  <a href={item.url} rel="noopener">{item.name}</a>
+                </h3>
+                <p class="project__desc">{item.description}</p>
+                <dl class="project__stats">
+                  <div>
+                    <dt>{copy.stars}</dt>
+                    <dd>{item.stars}</dd>
+                  </div>
+                  <div>
+                    <dt>{copy.forks}</dt>
+                    <dd>{item.forks}</dd>
+                  </div>
+                  <div>
+                    <dt>{copy.commits}</dt>
+                    <dd>{item.commits}</dd>
+                  </div>
+                </dl>
+                <p class="project__meta">{[item.language, `${copy.updated} ${item.updated}`, `${copy.lastCommit} ${item.lastCommit}`].filter((part) => part.trim() !== '').join(' · ')}</p>
+              </article>
+            ))}
+          </div>
+        </>
+      )}
+      <p><a class="btn" href={`${links.github}?tab=repositories`} rel="noopener">{copy.cta}</a></p>
     </Section>
   )
 }

@@ -9,7 +9,7 @@ const { siteUrl } = loadEnv()
 
 type LayoutData = { locale: Locale; head: HeadData }
 
-export const loader: Loader<RouteParams, LayoutData, Context> = (ctx) => {
-  const locale = resolveLocale(ctx.context.request, ctx.search)
-  return { locale, head: buildHead(siteUrl, ctx.pathname, locale) }
+export const loader: Loader<RouteParams, LayoutData, Context> = (context) => {
+  const locale = resolveLocale(context.context.request, context.search)
+  return { locale, head: buildHead(siteUrl, context.pathname, locale) }
 }

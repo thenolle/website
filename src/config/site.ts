@@ -8,6 +8,7 @@ export const links: Links = {
   discord: 'https://discord.com/invite/JYDzHfgmrP'
 }
 
-export const githubUser = 'thenolle'
-
-export const featured: readonly string[] = ['gambrel', 'wayfarer', 'cairn', 'scour', 'scantling', 'strata', 'aetherbound', 'website']
+export const repositories = {
+  user: 'thenolle',
+  featured: ['gambrel', 'wayfarer', 'cairn', 'scour', 'scantling', 'strata', 'aetherbound']
+} as const
