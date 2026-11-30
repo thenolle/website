@@ -25,6 +25,7 @@ export const en: Messages = {
     free: 'free rotation'
   },
   channels: {
+    nolly: 'nolly',
     trans: 'trans',
     nonbinary: 'non-binary',
     agender: 'agender',
@@ -38,13 +39,13 @@ export const en: Messages = {
     ace: 'ace',
     aro: 'aro',
     genderqueer: 'genderqueer',
-    'mc-creeper': 'Minecraft · creeper',
-    'mc-surface': 'Minecraft · overworld',
-    'mc-diamond': 'Minecraft · diamond',
-    'mc-portal': 'Minecraft · Nether portal',
-    'val-crosshair': 'Valorant · crosshair',
-    'val-spike': 'Valorant · spike',
-    'val-ace': 'Valorant · ace'
+    'mc-creeper': 'creeper',
+    'mc-surface': 'overworld',
+    'mc-diamond': 'diamond',
+    'mc-portal': 'Nether portal',
+    'val-crosshair': 'crosshair',
+    'val-spike': 'spike',
+    'val-ace': 'ace'
   },
   share: { label: 'Copy the link to', copied: 'Link copied' },
   projects: {
@@ -141,9 +142,23 @@ export const en: Messages = {
   },
   contact: {
     title: 'Contact',
-    body: 'The fastest way to reach me is Discord. The code is on GitHub.',
+    body: "The fastest way to reach me is Discord. You can also leave a message below, I read everything there.",
     discord: 'Message me on Discord',
-    github: 'GitHub profile'
+    github: 'GitHub profile',
+    form: {
+      name: 'Name (optional)',
+      reply: 'How can I reply? (optional)',
+      replyHint: 'A Discord username, an email, anything you are happy to share. Without it I cannot answer.',
+      message: 'Message',
+      send: 'Send message',
+      sending: 'Sending…',
+      sent: 'Sent. I will reply using the contact you left, when I can.',
+      invalid: 'Please write a message of 5 to 2000 characters.',
+      rate: 'Too many messages just now. Try again later, or use Discord.',
+      unavailable: 'The message could not be delivered. Please use Discord instead.',
+      privacy: 'Your message goes straight to my Discord. This site does not store it.',
+      back: 'Back to the site'
+    }
   },
   footer: { built: 'Built with Gambrel, Bun and TypeScript.' }
 }

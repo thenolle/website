@@ -145,7 +145,35 @@ const ace: Paint = (context, width, height) => {
   context.fillRect(6, 24, 36, 2)
 }
 
+const nollyBars: readonly (readonly string[])[] = [
+  ['#F8A9B8', '#F9B1BD', '#F9B5C0', '#F8C0CB', '#F7CDD6'],
+  ['#F8C5A8', '#F8C5A8', '#FFFFFF', '#FFFFFF', '#F7CDB0'],
+  ['#F8EAB6', '#F8EAB8', '#F8EDC0', '#F8EEC4', '#F8F0CC'],
+  ['#C4F4BB', '#C8F5C0', '#D0F6CA', '#D4F7D0', '#D8F7D4'],
+  ['#C3F2F7', '#C6F3F8', '#FFFFFF', '#FFFFFF', '#D8F8F8'],
+  ['#ECC2F8', '#EEC9F8', '#F0D1F8', '#F0D6F8', '#F0DAF8']
+]
+
+const nolly: Paint = (context, width) => {
+  const unit = 4
+  const left = Math.floor((width - unit * 8) / 2)
+  const top = 2
+  context.fillStyle = '#17131B'
+  context.fillRect(0, 0, width, screenHeight)
+  context.fillStyle = '#7A7180'
+  context.fillRect(left, top, unit * 8, unit * 7)
+  context.fillStyle = '#5A535B'
+  context.fillRect(left, top + unit * 7, unit * 8, unit)
+  nollyBars.forEach((bar, column) =>
+    bar.forEach((color, row) => {
+      context.fillStyle = color
+      context.fillRect(left + unit * (column + 1), top + unit * (row + 1), unit, unit)
+    })
+  )
+}
+
 const paints: Readonly<Record<ChannelId, Paint>> = {
+  nolly: nolly,
   trans: stripes(['#5BCEFA', '#F5A9B8', '#FFFFFF', '#F5A9B8', '#5BCEFA']),
   nonbinary: stripes(['#FFF433', '#FFFFFF', '#9B59D0', '#2D2D2D']),
   agender: stripes(['#000000', '#B9B9B9', '#FFFFFF', '#B8F483', '#FFFFFF', '#B9B9B9', '#000000']),

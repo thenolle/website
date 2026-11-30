@@ -26,6 +26,7 @@ export const fr: Messages = {
     free: 'rotation libre'
   },
   channels: {
+    nolly: 'nolly',
     trans: 'trans',
     nonbinary: 'non-binaire',
     agender: 'agenre',
@@ -142,9 +143,23 @@ export const fr: Messages = {
   },
   contact: {
     title: 'Contact',
-    body: "Le plus rapide pour me joindre est Discord. Le code est sur GitHub.",
+    body: 'Le plus rapide pour me joindre est Discord. Vous pouvez aussi laisser un message ci-dessous, je lis tout.',
     discord: "M'écrire sur Discord",
-    github: 'Profil GitHub'
+    github: 'Profil GitHub',
+    form: {
+      name: 'Nom (facultatif)',
+      reply: 'Comment puis-je répondre ? (facultatif)',
+      replyHint: "Un pseudo Discord, un e-mail, ce que vous voulez partager. Sans cela, je ne peux pas répondre.",
+      message: 'Message',
+      send: 'Envoyer le message',
+      sending: 'Envoi…',
+      sent: "Envoyé. Je répondrai avec le contact laissé, dès que possible.",
+      invalid: 'Écrivez un message de 5 à 2000 caractères.',
+      rate: "Trop de messages à l'instant. Réessayez plus tard, ou passez par Discord.",
+      unavailable: "Le message n'a pas pu être livré. Passez plutôt par Discord.",
+      privacy: "Votre message arrive directement sur mon Discord. Ce site ne le conserve pas.",
+      back: 'Retour au site'
+    }
   },
   footer: { built: 'Construit avec Gambrel, Bun et TypeScript.' }
 }

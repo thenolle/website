@@ -1,4 +1,5 @@
 export const channelIds = [
+  'nolly',
   'trans',
   'nonbinary',
   'agender',
