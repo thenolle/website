@@ -3,7 +3,7 @@ import { createApp, json, type App, type Context } from '@gambrel/core'
 import { createDocumentHandler } from '@gambrel/ssr'
 import { components, hooks, routes } from '../.gambrel/manifest.server.ts'
 import { secure } from './server/headers.ts'
-import { localize } from './server/language.ts'
+import { localize, switchLanguage } from './server/language.ts'
 import { createPublicFiles } from './server/public-files.ts'
 import { robotsTxt, sitemapXml } from './server/seo.ts'
 
@@ -28,6 +28,7 @@ export function createApplication(options: ApplicationOptions): App {
     .use(async (context, next) => publicFile(context.url.pathname, context.method) ?? next())
     .use(staticFiles({ directory: options.clientDir, prefix: '/assets' }))
     .get('/api/health', () => json({ ok: true }))
+    .post('/api/language', (context) => switchLanguage(context.request, options.siteUrl))
     .get('/robots.txt', () => new Response(robotsTxt(options.siteUrl), { headers: plain }))
     .get('/sitemap.xml', () => new Response(sitemapXml(options.siteUrl), { headers: xml }))
     .notFound((context) => documents.handle(context.request, context))

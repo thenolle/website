@@ -2,6 +2,10 @@ import { defaultLocale, isLocale, type Locale } from '../i18n/locales.ts'
 
 export const languageCookie = 'lang'
 
+export function cookieHeader(locale: Locale, secure: boolean): string {
+  return `${languageCookie}=${locale}; Path=/; Max-Age=31536000; SameSite=Lax${secure ? '; Secure' : ''}`
+}
+
 function fromCookie(header: string | null): Locale | undefined {
   if (header === null) return undefined
   for (const part of header.split(';')) {
@@ -37,6 +41,20 @@ export function localize(url: URL, response: Response, secure: boolean): Respons
   headers.append('vary', 'Cookie, Accept-Language')
   headers.set('cache-control', 'private, no-cache')
   const queried = url.searchParams.get('lang')
-  if (response.status === 200 && isLocale(queried)) headers.append('set-cookie', `${languageCookie}=${queried}; Path=/; Max-Age=31536000; SameSite=Lax${secure ? '; Secure' : ''}`)
+  if (response.status === 200 && isLocale(queried)) headers.append('set-cookie', cookieHeader(queried, secure))
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers })
+}
+
+export async function switchLanguage(request: Request, siteUrl: string): Promise<Response> {
+  const origin = request.headers.get('origin')
+  if (origin !== null && origin !== new URL(siteUrl).origin) return new Response('Forbidden', { status: 403 })
+  const site = request.headers.get('sec-fetch-site')
+  if (site !== null && site !== 'same-origin' && site !== 'none') return new Response('Forbidden', { status: 403 })
+  let value: FormDataEntryValue | null
+  try { value = (await request.formData()).get('lang') } catch { return new Response('Bad request', { status: 400 }) }
+  if (typeof value !== 'string' || !isLocale(value)) return new Response('Bad request', { status: 400 })
+  const headers = new Headers({ 'set-cookie': cookieHeader(value, siteUrl.startsWith('https:')), 'cache-control': 'no-store' })
+  if (request.headers.get('x-language-switch') !== null) return new Response(null, { status: 204, headers })
+  headers.set('location', '/')
+  return new Response(null, { status: 303, headers })
 }

@@ -47,11 +47,13 @@ export default function RootLayout(props: LayoutProps<RouteParams, LoaderData<ty
         <link rel="stylesheet" href="/site.css" />
         {head.jsonLd === '' ? null : <script type="application/ld+json">{raw(head.jsonLd.replaceAll('<', '\\u003c'))}</script>}
       </head>
+
       <body>
         <a class="skip" href="#main">{text.a11y.skipToContent}</a>
         <Nav text={text} locale={locale} />
         <main id="main">{props.children}</main>
         <Footer text={text} />
+        <p id="live" class="sr-only" role="status" aria-live="polite"></p>
       </body>
     </html>
   )

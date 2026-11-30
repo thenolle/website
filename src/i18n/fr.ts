@@ -15,8 +15,50 @@ export const fr: Messages = {
     after: ", et j'aide les équipes à avancer dans le même sens.",
     primary: 'Voir les projets',
     secondary: 'Me contacter',
-    artLabel: 'Une télévision 3D dessinée en ASCII. Faites-la tourner en la faisant glisser, appuyez pour changer de chaîne.',
-    hint: 'glisser pour tourner · toucher pour changer de chaîne'
+    artLabel:
+      'Une télévision 3D dessinée en ASCII. Faites-la tourner dans toutes les directions en la faisant glisser. Les flèches la font tourner, Entrée change de chaîne, Début la remet de face.',
+    hint: 'glisser pour tourner · toucher pour changer de chaîne',
+    channelWord: 'chaîne',
+    controls: 'Commandes de la télévision',
+    prev: 'Chaîne précédente',
+    next: 'Chaîne suivante',
+    reset: 'remettre de face',
+    free: 'rotation libre'
+  },
+  channels: {
+    trans: 'trans',
+    nonbinary: 'non-binaire',
+    agender: 'agenre',
+    apogender: 'apogenre',
+    aroace: 'aroace',
+    pride: 'pride',
+    bi: 'bi',
+    pan: 'pan',
+    lesbian: 'lesbienne',
+    genderfluid: 'genre fluide',
+    ace: 'ace',
+    aro: 'aro',
+    genderqueer: 'genderqueer',
+    'mc-creeper': 'Minecraft · creeper',
+    'mc-surface': 'Minecraft · surface',
+    'mc-diamond': 'Minecraft · diamant',
+    'mc-portal': 'Minecraft · portail du Nether',
+    'val-crosshair': 'Valorant · viseur',
+    'val-spike': 'Valorant · spike',
+    'val-ace': 'Valorant · ace'
+  },
+  share: { label: 'Copier le lien vers', copied: 'Lien copié' },
+  projects: {
+    title: 'Projets',
+    intro: 'Récupérés en direct depuis GitHub, dépôts publics uniquement.',
+    cta: 'Voir sur GitHub',
+    summary: '{count} dépôts publics',
+    empty: "GitHub n'a pas répondu à l'instant. La liste complète est sur mon profil.",
+    stars: 'étoiles',
+    forks: 'forks',
+    commits: 'commits',
+    updated: 'mis à jour',
+    lastCommit: 'dernier commit'
   },
   about: {
     title: 'À propos',
@@ -97,11 +139,6 @@ export const fr: Messages = {
       { title: 'Des mises en production banales', body: "CI/CD, logs et monitoring : livrer devient routinier et les pannes se voient." },
       { title: "Une doc qu'on lit", body: 'Courte, à jour, et à côté du code.' }
     ]
-  },
-  projects: {
-    title: 'Projets',
-    intro: "L'essentiel de ce que je construis en public se trouve sur GitHub.",
-    cta: 'Voir sur GitHub'
   },
   contact: {
     title: 'Contact',

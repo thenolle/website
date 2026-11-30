@@ -15,8 +15,49 @@ export const en: Messages = {
     after: ', and keep the people building it pointed the same way.',
     primary: 'See the projects',
     secondary: 'Get in touch',
-    artLabel: 'A 3D television drawn in ASCII. Drag to rotate it, press to change the channel.',
-    hint: 'drag to spin · tap to change channel'
+    artLabel: 'A 3D television drawn in ASCII. Drag to rotate it in any direction. Arrow keys rotate, Enter changes channel, Home resets.',
+    hint: 'drag to rotate · tap for the next channel',
+    channelWord: 'channel',
+    controls: 'Television controls',
+    prev: 'Previous channel',
+    next: 'Next channel',
+    reset: 'reset view',
+    free: 'free rotation'
+  },
+  channels: {
+    trans: 'trans',
+    nonbinary: 'non-binary',
+    agender: 'agender',
+    apogender: 'apogender',
+    aroace: 'aroace',
+    pride: 'pride',
+    bi: 'bi',
+    pan: 'pan',
+    lesbian: 'lesbian',
+    genderfluid: 'genderfluid',
+    ace: 'ace',
+    aro: 'aro',
+    genderqueer: 'genderqueer',
+    'mc-creeper': 'Minecraft · creeper',
+    'mc-surface': 'Minecraft · overworld',
+    'mc-diamond': 'Minecraft · diamond',
+    'mc-portal': 'Minecraft · Nether portal',
+    'val-crosshair': 'Valorant · crosshair',
+    'val-spike': 'Valorant · spike',
+    'val-ace': 'Valorant · ace'
+  },
+  share: { label: 'Copy the link to', copied: 'Link copied' },
+  projects: {
+    title: 'Projects',
+    intro: 'Pulled live from GitHub, public repositories only.',
+    cta: 'Browse on GitHub',
+    summary: '{count} public repositories',
+    empty: 'GitHub did not answer just now. The full list is on my profile.',
+    stars: 'stars',
+    forks: 'forks',
+    commits: 'commits',
+    updated: 'updated',
+    lastCommit: 'last commit'
   },
   about: {
     title: 'About',
@@ -97,11 +138,6 @@ export const en: Messages = {
       { title: 'Boring releases', body: 'CI/CD, logs and monitoring, so shipping is routine and failures are visible.' },
       { title: 'Docs that get read', body: 'Short, current, and next to the code.' }
     ]
-  },
-  projects: {
-    title: 'Projects',
-    intro: 'Most of what I build in the open lives on GitHub.',
-    cta: 'Browse on GitHub'
   },
   contact: {
     title: 'Contact',

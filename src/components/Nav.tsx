@@ -20,13 +20,13 @@ export function Nav(props: { text: Messages; locale: Locale }): Child {
           <a href="#projects">{text.nav.projects}</a>
           <a href="#contact">{text.nav.contact}</a>
         </nav>
-        <nav class="nav__lang" aria-label={text.a11y.language}>
+        <form class="nav__lang" method="post" action="/api/language" data-language aria-label={text.a11y.language}>
           {locales.map((code) => (
-            <a href={`?lang=${code}`} lang={code} hreflang={code} aria-current={code === locale ? 'true' : null}>
+            <button type="submit" name="lang" value={code} lang={code} aria-current={code === locale ? 'true' : null}>
               {code.toUpperCase()}
-            </a>
+            </button>
           ))}
-        </nav>
+        </form>
       </div>
     </header>
   )

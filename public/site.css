@@ -162,11 +162,6 @@ ol {
   color: var(--rose);
 }
 
-.nav__lang {
-  display: flex;
-  gap: 0.75rem;
-}
-
 @media (min-width:48rem) {
   .nav__inner {
     flex-wrap: nowrap;
@@ -230,22 +225,6 @@ ol {
   margin-top: 2rem;
 }
 
-.hero__stage {
-  display: grid;
-  gap: 0.75rem;
-  justify-items: center;
-  min-width: 0;
-}
-
-.hero__art {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 100%;
-  max-height: 70svh;
-  aspect-ratio: 5 / 4;
-}
-
 .ascii {
   margin: 0;
   font-family: var(--mono);
@@ -260,26 +239,8 @@ ol {
   display: none;
 }
 
-.ascii-canvas {
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  touch-action: pan-y;
-  cursor: grab;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-tap-highlight-color: transparent;
-}
-
 .ascii-canvas:active {
   cursor: grabbing;
-}
-
-.hero__hint {
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.04em;
-  color: var(--dim);
 }
 
 /* buttons */
@@ -521,4 +482,197 @@ ol {
     animation: none !important;
     transition: none !important;
   }
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.nav__lang {
+  display: flex;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.nav__lang button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dim);
+  font: inherit;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.nav__lang button:hover,
+  .nav__lang button[aria-current='true'] {
+  color: var(--rose);
+}
+
+.section__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+}
+
+.section__head .section__index {
+  flex-basis: 100%;
+}
+
+.section:focus {
+  outline: none;
+}
+
+.share {
+  padding: 0 0.4rem;
+  border: 1px solid var(--line);
+  background: none;
+  color: var(--dim);
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.share:hover {
+  color: var(--rose);
+  border-color: var(--rose);
+}
+
+.share[data-state='copied']::after {
+  content: ' ' attr(data-copied);
+  color: var(--rose);
+}
+
+.hero__stage {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: center;
+  min-width: 0;
+}
+
+.hero__art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-height: 70svh;
+  aspect-ratio: 5 / 4;
+}
+
+.ascii-canvas {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ascii-canvas.is-free {
+  touch-action: none;
+}
+
+.ascii-canvas:active {
+  cursor: grabbing;
+}
+
+.hero__channel {
+  min-height: 1.2em;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--rose);
+}
+
+.hero__controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.hero__controls button {
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--line);
+  background: none;
+  color: var(--fg);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.hero__controls button:hover,
+  .hero__controls button[aria-pressed='true'] {
+  border-color: var(--rose);
+  color: var(--rose);
+}
+
+.hero__controls [data-tv='free'] {
+  display: none;
+}
+
+@media (pointer:coarse) {
+  .hero__controls [data-tv='free'] {
+    display: inline-block;
+  }
+}
+
+.hero__hint {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--dim);
+  text-align: center;
+}
+
+.project {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+}
+
+.project__name {
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+
+.project__name a {
+  text-decoration: none;
+}
+
+.project__name a:hover {
+  color: var(--rose);
+}
+
+.project__desc {
+  color: var(--dim);
+}
+
+.project__stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+}
+
+.project__stats dt {
+  color: var(--dim);
+}
+
+.project__stats dd {
+  margin: 0;
+  color: var(--fg);
+}
+
+.project__meta {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--dim);
 }

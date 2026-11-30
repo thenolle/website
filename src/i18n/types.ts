@@ -1,3 +1,5 @@
+import type { ChannelId } from '../ascii/channels'
+
 export interface Entry {
   readonly period: string
   readonly org: string
@@ -34,6 +36,26 @@ export interface Messages {
     readonly secondary: string
     readonly artLabel: string
     readonly hint: string
+    readonly channelWord: string
+    readonly controls: string
+    readonly prev: string
+    readonly next: string
+    readonly reset: string
+    readonly free: string
+  }
+  readonly channels: Readonly<Record<ChannelId, string>>
+  readonly share: { readonly label: string; readonly copied: string }
+  readonly projects: {
+    readonly title: string
+    readonly intro: string
+    readonly cta: string
+    readonly summary: string
+    readonly empty: string
+    readonly stars: string
+    readonly forks: string
+    readonly commits: string
+    readonly updated: string
+    readonly lastCommit: string
   }
   readonly about: { readonly title: string; readonly paragraphs: readonly string[] }
   readonly stack: {
@@ -47,7 +69,6 @@ export interface Messages {
     readonly intro: string
     readonly items: readonly { readonly title: string; readonly body: string }[]
   }
-  readonly projects: { readonly title: string; readonly intro: string; readonly cta: string }
   readonly contact: { readonly title: string; readonly body: string; readonly discord: string; readonly github: string }
   readonly footer: { readonly built: string }
 }

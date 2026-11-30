@@ -3,22 +3,33 @@ import type { Child } from '@gambrel/view'
 import { links } from '../config/site.ts'
 import type { Messages } from '../i18n/types.ts'
 
-function Section(props: { id: string; index: string; title: string; children?: Child }): Child {
+function Section(props: { id: string; index: string; title: string; share: Messages['share']; children?: Child }): Child {
   return (
     <section class="section wrap" id={props.id} aria-labelledby={`${props.id}-title`}>
       <div class="section__head">
         <p class="section__index">{props.index}</p>
         <h2 id={`${props.id}-title`}>{props.title}</h2>
+        <button
+          type="button"
+          class="share"
+          data-share={props.id}
+          data-copied={props.share.copied}
+          aria-label={`${props.share.label}: ${props.title}`}
+        >
+          #
+        </button>
       </div>
       <div class="section__body">{props.children}</div>
     </section>
   )
 }
 
+export { Section }
+
 export function About(props: { text: Messages }): Child {
-  const { about } = props.text
+  const { about, share } = props.text
   return (
-    <Section id="about" index="01" title={about.title}>
+    <Section id="about" index="01" title={about.title} share={share}>
       {about.paragraphs.map((paragraph) => (
         <p class="lead">{paragraph}</p>
       ))}
@@ -27,9 +38,9 @@ export function About(props: { text: Messages }): Child {
 }
 
 export function Stack(props: { text: Messages }): Child {
-  const { stack } = props.text
+  const { stack, share } = props.text
   return (
-    <Section id="stack" index="02" title={stack.title}>
+    <Section id="stack" index="02" title={stack.title} share={share}>
       <p class="muted">{stack.intro}</p>
       <div class="grid">
         {stack.groups.map((group) => (
@@ -48,9 +59,9 @@ export function Stack(props: { text: Messages }): Child {
 }
 
 export function Journey(props: { text: Messages }): Child {
-  const { journey } = props.text
+  const { journey, share } = props.text
   return (
-    <Section id="journey" index="03" title={journey.title}>
+    <Section id="journey" index="03" title={journey.title} share={share}>
       <p class="muted">{journey.intro}</p>
       <ol class="journey">
         {journey.entries.map((entry) => (
@@ -74,9 +85,9 @@ export function Journey(props: { text: Messages }): Child {
 }
 
 export function Method(props: { text: Messages }): Child {
-  const { method } = props.text
+  const { method, share } = props.text
   return (
-    <Section id="method" index="04" title={method.title}>
+    <Section id="method" index="04" title={method.title} share={share}>
       <p class="muted">{method.intro}</p>
       <ol class="method">
         {method.items.map((item) => (
@@ -90,24 +101,10 @@ export function Method(props: { text: Messages }): Child {
   )
 }
 
-export function Projects(props: { text: Messages }): Child {
-  const { projects } = props.text
-  return (
-    <Section id="projects" index="05" title={projects.title}>
-      <p class="muted">{projects.intro}</p>
-      <p>
-        <a class="btn" href={`${links.github}?tab=repositories`} rel="noopener">
-          {projects.cta}
-        </a>
-      </p>
-    </Section>
-  )
-}
-
 export function Contact(props: { text: Messages }): Child {
-  const { contact } = props.text
+  const { contact, share } = props.text
   return (
-    <Section id="contact" index="06" title={contact.title}>
+    <Section id="contact" index="06" title={contact.title} share={share}>
       <p class="lead">{contact.body}</p>
       <p class="hero__actions">
         {links.discord === '' ? null : (

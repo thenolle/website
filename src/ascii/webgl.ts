@@ -63,8 +63,13 @@ export async function createWebGl(canvas: HTMLCanvasElement, onLost: () => void)
   const glyph = link(gl, glslGlyph, 'glyph')
   const sceneA = gl.getUniformLocation(scene, 'uA')
   const sceneB = gl.getUniformLocation(scene, 'uB')
+  const sceneM0 = gl.getUniformLocation(scene, 'uM0')
+  const sceneM1 = gl.getUniformLocation(scene, 'uM1')
+  const sceneM2 = gl.getUniformLocation(scene, 'uM2')
   const glyphA = gl.getUniformLocation(glyph, 'uA')
   const glyphB = gl.getUniformLocation(glyph, 'uB')
+  gl.useProgram(scene)
+  gl.uniform1i(gl.getUniformLocation(scene, 'uScreens'), 2)
   gl.useProgram(glyph)
   gl.uniform1i(gl.getUniformLocation(glyph, 'uCells'), 0)
   gl.uniform1i(gl.getUniformLocation(glyph, 'uAtlas'), 1)
@@ -73,27 +78,43 @@ export async function createWebGl(canvas: HTMLCanvasElement, onLost: () => void)
   gl.disable(gl.BLEND)
   gl.disable(gl.DEPTH_TEST)
   let grid: Grid | undefined
+  let channelCount = 1
   let cells: WebGLTexture | undefined
   let atlasTexture: WebGLTexture | undefined
+  let screensTexture: WebGLTexture | undefined
+  function upload(source: HTMLCanvasElement): void {
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false)
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
+    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source)
+  }
+  function setScreens(source: HTMLCanvasElement, count: number): void {
+    if (screensTexture !== undefined) gl.deleteTexture(screensTexture)
+    channelCount = count
+    gl.activeTexture(gl.TEXTURE2)
+    screensTexture = texture(gl)
+    upload(source)
+  }
   function configure(next: Grid, atlas: HTMLCanvasElement): void {
     if (cells !== undefined) gl.deleteTexture(cells)
     if (atlasTexture !== undefined) gl.deleteTexture(atlasTexture)
     grid = next
     canvas.width = next.width
     canvas.height = next.height
+    gl.activeTexture(gl.TEXTURE0)
     cells = texture(gl)
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, next.cols, next.rows, 0, gl.RGBA, gl.UNSIGNED_BYTE, null)
     gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer)
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, cells, 0)
     if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('framebuffer is incomplete')
     gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+    gl.activeTexture(gl.TEXTURE1)
     atlasTexture = texture(gl)
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false)
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas)
+    upload(atlas)
   }
   function render(frame: FrameState): void {
-    if (grid === undefined || cells === undefined || atlasTexture === undefined) return
+    if (grid === undefined || cells === undefined || atlasTexture === undefined || screensTexture === undefined) return
+    const c = frame.columns
     gl.bindVertexArray(vao)
     gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer)
     gl.viewport(0, 0, grid.cols, grid.rows)
@@ -101,7 +122,12 @@ export async function createWebGl(canvas: HTMLCanvasElement, onLost: () => void)
     gl.clear(gl.COLOR_BUFFER_BIT)
     gl.useProgram(scene)
     gl.uniform4f(sceneA, grid.cols, grid.rows, grid.width / grid.height, frame.time)
-    gl.uniform4f(sceneB, frame.yaw, frame.pitch, frame.pulse, frame.channel)
+    gl.uniform4f(sceneB, frame.pulse, frame.channel, channelCount, 0)
+    gl.uniform4f(sceneM0, c[0] ?? 1, c[1] ?? 0, c[2] ?? 0, 0)
+    gl.uniform4f(sceneM1, c[3] ?? 0, c[4] ?? 1, c[5] ?? 0, 0)
+    gl.uniform4f(sceneM2, c[6] ?? 0, c[7] ?? 0, c[8] ?? 1, 0)
+    gl.activeTexture(gl.TEXTURE2)
+    gl.bindTexture(gl.TEXTURE_2D, screensTexture)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
     gl.bindFramebuffer(gl.FRAMEBUFFER, null)
     gl.viewport(0, 0, grid.width, grid.height)
@@ -119,5 +145,5 @@ export async function createWebGl(canvas: HTMLCanvasElement, onLost: () => void)
     destroyed = true
     gl.getExtension('WEBGL_lose_context')?.loseContext()
   }
-  return { kind: 'webgl2', canvas, configure, render, destroy }
+  return { kind: 'webgl2', canvas, setScreens, configure, render, destroy }
 }
