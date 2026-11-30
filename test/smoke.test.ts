@@ -1,8 +1,14 @@
 import { describe, expect, test } from 'bun:test'
 import { createApplication } from '../src/app.ts'
 
-const app = createApplication({ development: false, entry: '/assets/client.js', clientDir: 'dist/client', publicDir: 'public' })
-const get = (path: string): Promise<Response> => app.fetch(new Request(`http://localhost${path}`))
+const app = createApplication({
+  development: false,
+  entry: '/assets/client.js',
+  clientDir: 'dist/client',
+  publicDir: 'public',
+  siteUrl: 'https://thenolle.com'
+})
+const get = (path: string): Promise<Response> => app.fetch(new Request(`https://thenolle.com${path}`))
 
 describe('foundation', () => {
   test('health route answers json', async () => {
