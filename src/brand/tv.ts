@@ -2,6 +2,15 @@ export const frameColor = '#7A7180'
 export const baseColor = '#5A535B'
 export const nollyBackground = '#17131B'
 
+const bars: readonly (readonly string[])[] = [
+  ['#F8A9B8', '#F9B1BD', '#F9B5C0', '#F8C0CB', '#F7CDD6'],
+  ['#F8C5A8', '#F8C5A8', '#FFFFFF', '#FFFFFF', '#F7CDB0'],
+  ['#F8EAB6', '#F8EAB8', '#F8EDC0', '#F8EEC4', '#F8F0CC'],
+  ['#C4F4BB', '#C8F5C0', '#D0F6CA', '#D4F7D0', '#D8F7D4'],
+  ['#C3F2F7', '#C6F3F8', '#FFFFFF', '#FFFFFF', '#D8F8F8'],
+  ['#ECC2F8', '#EEC9F8', '#F0D1F8', '#F0D6F8', '#F0DAF8']
+]
+
 const nollyPixels: readonly (readonly string[])[] = [
   ['#F8B1C4', '#F5AFB7', '#FFBFAF', '#F6C3A0', '#FFE9B6', '#E9F1B5', '#CFF7BA', '#C1F6C9', '#C8F8EA', '#D7EEFB', '#E2CEF5', '#F2C7FA'],
   ['#F8B1C4', '#F3B0B7', '#FFC0B1', '#F4C3A2', '#FFE9B8', '#E9F0B7', '#CFF7BC', '#C2F5C9', '#C9F7E8', '#D9EDFB', '#E2CFF3', '#F2C7FA'],
@@ -17,29 +26,30 @@ const nollyPixels: readonly (readonly string[])[] = [
   ['#FCD2DA', '#FDD2D0', '#F6CBBA', '#F2CEAF', '#FEEBC4', '#F1F1C8', '#E0F8D2', '#D7FBE1', '#D9F7F4', '#E1EFFC', '#EFE2F9', '#F5DAF6']
 ]
 
-export const spriteSize = 16
-
 export function tvCells(): string[][] {
   return nollyPixels.map((row) => [...row])
 }
 
-export function isScreen(row: number, column: number): boolean {
-  return row >= 2 && row <= 13 && column >= 2 && column <= 13
-}
+export const iconSize = 8
 
-export function tvSprite(): (string | undefined)[][] {
-  const screen = tvCells()
-  return Array.from({ length: spriteSize }, (_, row) =>
-    Array.from({ length: spriteSize }, (_, column): string | undefined => {
-      const last = spriteSize - 1
+export function iconSprite(): (string | undefined)[][] {
+  const last = iconSize - 1
+  return Array.from({ length: iconSize }, (_, row) =>
+    Array.from({ length: iconSize }, (_, column): string | undefined => {
       if ((row === 0 || row === last) && (column === 0 || column === last)) return undefined
       if (row === last) return baseColor
-      return isScreen(row, column) ? (screen[row - 2]?.[column - 2] ?? frameColor) : frameColor
+      const bar = bars[column - 1]
+      if (row === 0 || row === 6 || bar === undefined) return frameColor
+      return bar[row - 1] ?? frameColor
     })
   )
 }
 
-export function fit(width: number, height: number, padding: number): { unit: number; left: number; top: number } {
-  const unit = Math.max(1, Math.floor((Math.min(width, height) * (1 - 2 * padding)) / spriteSize))
-  return { unit, left: Math.floor((width - unit * spriteSize) / 2), top: Math.floor((height - unit * spriteSize) / 2) }
+export function isIconScreen(row: number, column: number): boolean {
+  return row >= 1 && row <= 5 && column >= 1 && column <= 6
+}
+
+export function fit(width: number, height: number, padding: number, cells = iconSize): { unit: number; left: number; top: number } {
+  const unit = Math.max(1, Math.floor((Math.min(width, height) * (1 - 2 * padding)) / cells))
+  return { unit, left: Math.floor((width - unit * cells) / 2), top: Math.floor((height - unit * cells) / 2) }
 }

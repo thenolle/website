@@ -24,6 +24,9 @@ const glyphs: Readonly<Record<string, string>> = {
   Y: '#...#/#...#/.#.#./..#../..#../..#../..#..',
   ',': '...../...../...../...../...../..#../.#...',
   '.': '...../...../...../...../...../...../..#..',
+  B: '####./#...#/#...#/####./#...#/#...#/####.',
+  '>': '#..../.#.../..#../...#./..#../.#.../#....',
+  _: '...../...../...../...../...../...../#####',
   ' ': '...../...../...../...../...../...../.....'
 }
 
@@ -45,4 +48,10 @@ export function drawText(raster: Raster, text: string, x: number, y: number, sca
     })
     at += advance * scale
   }
+}
+
+export function glyphRows(character: string): readonly string[] {
+  const glyph = glyphs[character]
+  if (glyph === undefined) throw new Error(`The pixel font has no glyph for "${character}"`)
+  return glyph.split('/')
 }

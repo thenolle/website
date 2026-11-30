@@ -1,6 +1,6 @@
 import { channelIds, type ChannelId } from './channels.ts'
 import { screenHeight, screenWidth } from './constants.ts'
-import { fit, nollyBackground, tvSprite } from '../brand/tv.ts'
+import { tvCells } from '../brand/tv.ts'
 
 type Paint = (context: CanvasRenderingContext2D, width: number, height: number) => void
 
@@ -147,14 +147,13 @@ const ace: Paint = (context, width, height) => {
 }
 
 const nolly: Paint = (context, width, height) => {
-  const { unit, left, top } = fit(width, height, 0)
-  context.fillStyle = nollyBackground
-  context.fillRect(0, 0, width, height)
-  tvSprite().forEach((row, y) =>
+  const cells = tvCells()
+  const cellWidth = width / (cells[0]?.length ?? 1)
+  const cellHeight = height / cells.length
+  cells.forEach((row, y) =>
     row.forEach((color, x) => {
-      if (color === undefined) return
       context.fillStyle = color
-      context.fillRect(left + x * unit, top + y * unit, unit, unit)
+      context.fillRect(x * cellWidth, y * cellHeight, cellWidth, cellHeight)
     })
   )
 }

@@ -5,7 +5,7 @@ export const en: Messages = {
     title: 'Nolly — software, tools and technical projects',
     description: 'Nolly builds software from first idea to production: full-stack web, developer tools, game systems and the infrastructure underneath. Also leads technical projects.',
     imageAlt: 'Nolly, rendered in ASCII',
-    cardLines: ['SOFTWARE, TOOLS AND', 'TECHNICAL PROJECTS'],
+    cardLines: ['I BUILD SOFTWARE', 'THAT HOLDS UP'],
   },
   a11y: { skipToContent: 'Skip to content', language: 'Language', sections: 'Sections' },
   nav: { about: 'About', stack: 'Stack', journey: 'Journey', method: 'Method', projects: 'Projects', contact: 'Contact' },

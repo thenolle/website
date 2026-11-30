@@ -93,7 +93,7 @@ fn toModel(v: vec3<f32>) -> vec3<f32> {
 }
 
 fn windowDist(pxy: vec2<f32>) -> f32 {
-  let q = abs(pxy - vec2<f32>(0.0, 0.03)) - (vec2<f32>(0.70, 0.50) - vec2<f32>(0.09));
+  let q = abs(pxy - vec2<f32>(0.0, 0.03)) - (vec2<f32>(0.72, 0.52) - vec2<f32>(0.09));
   return length(max(q, vec2<f32>(0.0))) + min(max(q.x, q.y), 0.0) - 0.09;
 }
 
@@ -169,7 +169,7 @@ fn fs(@builtin(position) frag: vec4<f32>) -> @location(0) vec4<f32> {
       if (wd < 0.0) {
         let s = vec2<f32>(p.x / 0.72 * 0.5 + 0.5, (p.y - 0.03) / 0.52 * 0.5 + 0.5);
         let c = (s - 0.5) * 2.0;
-        var w = s + c * dot(c, c) * 0.06;
+        var w = s + c * dot(c, c) * 0.03;
         w.x = w.x + pulse * 0.05 * (hash(vec2<f32>(floor(w.y * 24.0), floor(t * 30.0))) - 0.5);
         var rgb = screenAt(w, channel);
         let band = smoothstep(0.0, 0.12, abs(w.y - fract(t * 0.16)));
@@ -337,7 +337,7 @@ vec3 toModel(vec3 v) {
 }
 
 float windowDist(vec2 pxy) {
-  vec2 q = abs(pxy - vec2(0.0, 0.03)) - (vec2(0.70, 0.50) - vec2(0.09));
+  vec2 q = abs(pxy - vec2(0.0, 0.03)) - (vec2(0.72, 0.52) - vec2(0.09));
   return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.09;
 }
 
@@ -414,7 +414,7 @@ void main() {
       if (wd < 0.0) {
         vec2 s = vec2(p.x / 0.72 * 0.5 + 0.5, (p.y - 0.03) / 0.52 * 0.5 + 0.5);
         vec2 c = (s - 0.5) * 2.0;
-        vec2 w = s + c * dot(c, c) * 0.06;
+        vec2 w = s + c * dot(c, c) * 0.03;
         w.x += pulse * 0.05 * (hash(vec2(floor(w.y * 24.0), floor(t * 30.0))) - 0.5);
         vec3 rgb = screenAt(w, channel);
         float band = smoothstep(0.0, 0.12, abs(w.y - fract(t * 0.16)));

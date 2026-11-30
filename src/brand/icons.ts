@@ -1,7 +1,7 @@
 import { drawSprite } from './paint.ts'
 import { encodePng } from './png.ts'
 import { clear, hex, luminance, Raster, white, type Pixel } from './raster.ts'
-import { fit, isScreen, nollyBackground, tvSprite } from './tv.ts'
+import { fit, iconSize, iconSprite, isIconScreen, nollyBackground } from './tv.ts'
 
 export interface IconStyle {
   readonly name: string
@@ -30,14 +30,14 @@ export function renderIcon(style: IconStyle): Raster {
   const { unit, left, top } = fit(style.size, style.size, style.padding)
   drawSprite(raster, left, top, unit, (color, row, column) => {
     if (!style.mask) return hex(color)
-    return !isScreen(row, column) || luminance(hex(color)) > 0.93 ? white : clear
+    return !isIconScreen(row, column) || luminance(hex(color)) > 0.93 ? white : clear
   })
   return raster
 }
 
 export function faviconSvg(): string {
   const rects: string[] = []
-  tvSprite().forEach((row, y) => {
+  iconSprite().forEach((row, y) => {
     let start = 0
     while (start < row.length) {
       const color = row[start]
@@ -47,7 +47,7 @@ export function faviconSvg(): string {
       start = end + 1
     }
   })
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges"><title>Nolly</title>${rects.join('')}</svg>\n`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${iconSize} ${iconSize}" shape-rendering="crispEdges"><title>Nolly</title>${rects.join('')}</svg>\n`
 }
 
 export function faviconIco(): Uint8Array {
