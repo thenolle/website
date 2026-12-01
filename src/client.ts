@@ -1,6 +1,7 @@
 import { hydrateRoutes } from '@gambrel/browser'
 import { components, routes } from '../.gambrel/manifest.client.ts'
 import { installContact } from './client/contact.ts'
+import { installInteractions } from './client/interactions.ts'
 import { installNavigation } from './client/navigation.ts'
 import { installProjects } from './client/projects.ts'
 import { installApp } from './client/pwa.ts'
@@ -15,6 +16,7 @@ try {
 
 installNavigation()
 installContact()
+installInteractions()
 installApp()
 installPush()
 installProjects()
