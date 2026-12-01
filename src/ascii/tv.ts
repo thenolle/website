@@ -57,7 +57,7 @@ export function startTv(host: HTMLElement, options: TvOptions): () => void {
   }
 
   function frame(): FrameState {
-    return { columns: viewColumns(motion, input.reduced), pulse: motion.pulse, channel: index(), time: clock }
+    return { columns: viewColumns(motion, input.reduced, clock), pulse: motion.pulse, channel: index(), time: clock }
   }
 
   function tick(now: number): void {

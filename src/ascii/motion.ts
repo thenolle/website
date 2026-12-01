@@ -86,9 +86,11 @@ export function columns(q: Quat): number[] {
   ]
 }
 
-export function viewColumns(motion: Motion, reduced: boolean): number[] {
+export function viewColumns(motion: Motion, reduced: boolean, time = 0): number[] {
   if (reduced) return columns(motion.q)
-  return columns(norm(mul(mul(axisX(motion.hy * 0.12), axisY(motion.hx * 0.2)), motion.q)))
+  const nod = axisX(0.035 * Math.sin(time * 1.3))
+  const sway = axisY(0.06 * Math.sin(time * 0.8) + 0.08 * motion.pulse * Math.sin(motion.pulse * 14))
+  return columns(norm(mul(mul(mul(axisX(motion.hy * 0.12), axisY(motion.hx * 0.2)), mul(nod, sway)), motion.q)))
 }
 
 export function createMotion(reduced: boolean): Motion {

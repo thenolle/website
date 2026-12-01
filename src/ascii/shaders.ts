@@ -60,8 +60,8 @@ fn map(p: vec3<f32>) -> f32 {
   d = max(d, -sdBox(p - vec3<f32>(0.0, 0.03, 0.66), vec3<f32>(0.72, 0.52, 0.1)));
   d = min(d, sdRound(p - vec3<f32>(0.0, -0.86, 0.15), vec3<f32>(0.78, 0.08, 0.5), 0.03));
   d = min(d, sdRound(p - vec3<f32>(0.0, 0.7, -0.35), vec3<f32>(0.22, 0.07, 0.2), 0.03));
-  d = min(d, slab(p, vec3<f32>(-0.28, 0.98, -0.4), 0.45, vec3<f32>(0.5, 0.016, 0.03)));
-  d = min(d, slab(p, vec3<f32>(0.3, 0.97, -0.4), -0.4, vec3<f32>(0.45, 0.016, 0.03)));
+  d = min(d, slab(p, vec3<f32>(-0.28, 0.98, -0.4), 0.45 + 0.08 * sin(u.a.w * 1.3), vec3<f32>(0.5, 0.016, 0.03)));
+  d = min(d, slab(p, vec3<f32>(0.3, 0.97, -0.4), -0.4 + 0.08 * sin(u.a.w * 1.1 + 1.7), vec3<f32>(0.45, 0.016, 0.03)));
   d = min(d, sdRound(p - vec3<f32>(-1.08, 0.3, 0.2), vec3<f32>(0.1, 0.14, 0.15), 0.025));
   d = min(d, sdRound(p - vec3<f32>(-1.08, -0.08, 0.2), vec3<f32>(0.1, 0.14, 0.15), 0.025));
   d = min(d, dials(p));
@@ -170,10 +170,12 @@ fn fs(@builtin(position) frag: vec4<f32>) -> @location(0) vec4<f32> {
         let s = vec2<f32>(p.x / 0.72 * 0.5 + 0.5, (p.y - 0.03) / 0.52 * 0.5 + 0.5);
         let c = (s - 0.5) * 2.0;
         var w = s + c * dot(c, c) * 0.03;
+        w.x = w.x + 0.006 * sin(w.y * 50.0 + t * 6.0) * (0.3 + pulse) + 0.05 * step(0.975, fract(t / 7.0)) * (hash(vec2<f32>(floor(w.y * 18.0), floor(t * 20.0))) - 0.5);
         w.x = w.x + pulse * 0.05 * (hash(vec2<f32>(floor(w.y * 24.0), floor(t * 30.0))) - 0.5);
         var rgb = screenAt(w, channel);
         let band = smoothstep(0.0, 0.12, abs(w.y - fract(t * 0.16)));
         rgb = rgb * (0.78 + 0.22 * band) * (1.0 - 0.3 * dot(c, c));
+        rgb = rgb * (0.95 + 0.05 * sin(t * 2.2)) + vec3<f32>(0.06) * smoothstep(0.04, 0.0, abs(w.y - fract(t * 0.23 + 0.5)));
         let streak = (1.0 - smoothstep(0.0, 0.06, abs(c.x * 0.7 + c.y - 0.55))) * 0.2;
         let nz = hash(floor(vec2<f32>(w.x * 36.0, w.y * 28.0)) + floor(t * 24.0));
         rgb = mix(rgb, vec3<f32>(nz), pulse) + vec3<f32>(streak);
@@ -186,11 +188,15 @@ fn fs(@builtin(position) frag: vec4<f32>) -> @location(0) vec4<f32> {
         tint = vec3<f32>(0.3, 0.28, 0.32);
       }
     } else if (dials(p) < 0.012) {
-      tint = rose;
+      let upper = p.y > 0.12;
+      let centre = select(vec2<f32>(0.86, -0.02), vec2<f32>(0.86, 0.26), upper);
+      let ang = atan2(p.y - centre.y, p.x - centre.x);
+      let notch = smoothstep(0.93, 1.0, cos(ang - t * select(-0.9, 0.7, upper)));
+      tint = mix(rose, vec3<f32>(0.18, 0.15, 0.2), notch);
       luma = max(luma, 0.55);
     } else if (led(p) < 0.012) {
       tint = rose;
-      luma = 1.0;
+      luma = 0.3 + 0.7 * step(0.5, fract(t * 0.7));
     } else {
       if (p.x < -0.74 && abs(p.y) < 0.6) {
         luma = luma * (0.6 + 0.4 * step(0.5, fract(p.y * 16.0)));
@@ -304,8 +310,8 @@ float map(vec3 p) {
   d = max(d, -sdBox(p - vec3(0.0, 0.03, 0.66), vec3(0.72, 0.52, 0.1)));
   d = min(d, sdRound(p - vec3(0.0, -0.86, 0.15), vec3(0.78, 0.08, 0.5), 0.03));
   d = min(d, sdRound(p - vec3(0.0, 0.7, -0.35), vec3(0.22, 0.07, 0.2), 0.03));
-  d = min(d, slab(p, vec3(-0.28, 0.98, -0.4), 0.45, vec3(0.5, 0.016, 0.03)));
-  d = min(d, slab(p, vec3(0.3, 0.97, -0.4), -0.4, vec3(0.45, 0.016, 0.03)));
+  d = min(d, slab(p, vec3(-0.28, 0.98, -0.4), 0.45 + 0.08 * sin(uA.w * 1.3), vec3(0.5, 0.016, 0.03)));
+  d = min(d, slab(p, vec3(0.3, 0.97, -0.4), -0.4 + 0.08 * sin(uA.w * 1.1 + 1.7), vec3(0.45, 0.016, 0.03)));
   d = min(d, sdRound(p - vec3(-1.08, 0.3, 0.2), vec3(0.1, 0.14, 0.15), 0.025));
   d = min(d, sdRound(p - vec3(-1.08, -0.08, 0.2), vec3(0.1, 0.14, 0.15), 0.025));
   d = min(d, dials(p));
@@ -415,10 +421,12 @@ void main() {
         vec2 s = vec2(p.x / 0.72 * 0.5 + 0.5, (p.y - 0.03) / 0.52 * 0.5 + 0.5);
         vec2 c = (s - 0.5) * 2.0;
         vec2 w = s + c * dot(c, c) * 0.03;
+        w.x += 0.006 * sin(w.y * 50.0 + t * 6.0) * (0.3 + pulse) + 0.05 * step(0.975, fract(t / 7.0)) * (hash(vec2(floor(w.y * 18.0), floor(t * 20.0))) - 0.5);
         w.x += pulse * 0.05 * (hash(vec2(floor(w.y * 24.0), floor(t * 30.0))) - 0.5);
         vec3 rgb = screenAt(w, channel);
         float band = smoothstep(0.0, 0.12, abs(w.y - fract(t * 0.16)));
         rgb = rgb * (0.78 + 0.22 * band) * (1.0 - 0.3 * dot(c, c));
+        rgb = rgb * (0.95 + 0.05 * sin(t * 2.2)) + vec3(0.06) * smoothstep(0.04, 0.0, abs(w.y - fract(t * 0.23 + 0.5)));
         float streak = (1.0 - smoothstep(0.0, 0.06, abs(c.x * 0.7 + c.y - 0.55))) * 0.2;
         float nz = hash(floor(vec2(w.x * 36.0, w.y * 28.0)) + floor(t * 24.0));
         rgb = mix(rgb, vec3(nz), pulse) + vec3(streak);
@@ -431,11 +439,15 @@ void main() {
         tint = vec3(0.3, 0.28, 0.32);
       }
     } else if (dials(p) < 0.012) {
-      tint = rose;
+      bool upper = p.y > 0.12;
+      vec2 centre = upper ? vec2(0.86, 0.26) : vec2(0.86, -0.02);
+      float ang = atan(p.y - centre.y, p.x - centre.x);
+      float notch = smoothstep(0.93, 1.0, cos(ang - t * (upper ? 0.7 : -0.9)));
+      tint = mix(rose, vec3(0.18, 0.15, 0.2), notch);
       luma = max(luma, 0.55);
     } else if (led(p) < 0.012) {
       tint = rose;
-      luma = 1.0;
+      luma = 0.3 + 0.7 * step(0.5, fract(t * 0.7));
     } else {
       if (p.x < -0.74 && abs(p.y) < 0.6) {
         luma *= 0.6 + 0.4 * step(0.5, fract(p.y * 16.0));
