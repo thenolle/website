@@ -2,6 +2,10 @@
   "name": "thenolle.com",
   "private": true,
   "type": "module",
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Nolly",
+  "homepage": "https://thenolle.com",
+  "repository": { "type": "git", "url": "https://github.com/thenolle/website.git" },
   "scripts": {
     "generate": "bun scripts/generate.ts",
     "build": "bun scripts/build.ts",
