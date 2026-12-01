@@ -1,0 +1,10 @@
+Built 1 routes:
+  client/client.js
+  client/client.js.map
+  manifest/build.json
+  manifest/routes.json
+  server/index.js
+  server/index.js.map
+  public/sw.js (bundled)
+  dist/public (copied)
+$ bun scripts/build.ts

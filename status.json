@@ -1,0 +1,26 @@
+{
+  "sha": "83e7e10c95ac3543908de5462bcf350e5d85a17d",
+  "passed": true,
+  "steps": [
+    {
+      "name": "generate",
+      "code": 0,
+      "ms": 34
+    },
+    {
+      "name": "typecheck",
+      "code": 0,
+      "ms": 567
+    },
+    {
+      "name": "test",
+      "code": 0,
+      "ms": 1059
+    },
+    {
+      "name": "build",
+      "code": 0,
+      "ms": 65
+    }
+  ]
+}

@@ -1,0 +1,226 @@
+bun test v1.4.5 (a7733435c)
+[contact] rejected language message:word 54b1a37d
+[contact] rejected personal message:email 54b1a37d
+[contact] rejected spam message:links 54b1a37d
+[contact] rejected language message:word 343f747a
+[contact] rejected language message:word 343f747a
+[contact] rejected language message:word 343f747a
+
+::group::test/snapshot.test.ts:
+(pass) snapshot > file names are lowercase, unaccented and safe [0.23ms]
+(pass) snapshot > the picture is scaled by a whole number towards 1200 px and framed by the card [0.19ms]
+
+::endgroup::
+
+::group::test/ascii.test.ts:
+(pass) grid > canvas size is a whole number of cells [0.16ms]
+(pass) glyph ramp > starts with a space and has no duplicates [0.03ms]
+(pass) channels > ids are unique and every language names every channel [0.09ms]
+(pass) channels > the first channel is the Nolly test card [0.01ms]
+(pass) shaders > glsl sources start with the version line [0.04ms]
+(pass) shaders > wgsl sources define both entry points [0.03ms]
+(pass) shaders > the screen texture size is shared by both shader languages [0.03ms]
+(pass) hero fallback > server html carries the static tv, its label and the hint [11.05ms]
+
+::endgroup::
+
+::group::test/brand.test.ts:
+(pass) brand art > the screen art is twelve by twelve valid colours [0.10ms]
+(pass) brand art > the pixel television keeps its two white slots and round corners [0.26ms]
+(pass) brand art > fit keeps a square whole and centred [0.11ms]
+(pass) brand art > the screen art divides evenly into the screen texture [0.03ms]
+(pass) brand art > every ramp step has a five by seven glyph [0.08ms]
+(pass) brand art > every section has a twelve by twelve picture [0.09ms]
+(pass) brand art > every title and tagline fits beside the television [0.12ms]
+(pass) committed assets match the art > the icons were generated from the current art (run `bun run icons` after changing it) [0.84ms]
+(pass) committed assets match the art > every icon has its size and shows the television [13.24ms]
+(pass) committed assets match the art > the favicon is the 3D television as a vector and the ico wraps the 32 px icon [2.21ms]
+(pass) committed assets match the art > every card has the right size and matches a fresh render [735.35ms]
+(pass) committed assets match the art > each section card is clearly different from the home card [33.05ms]
+
+::endgroup::
+
+::group::test/motion.test.ts:
+(pass) motion > the home pose is a unit quaternion that faces the viewer [0.06ms]
+(pass) motion > dragging right turns the front toward +x, dragging down tilts it down [0.15ms]
+(pass) motion > the model can be turned completely over [0.12ms]
+(pass) motion > auto rotation waits for the idle delay [0.24ms]
+(pass) motion > it turns slower while facing the viewer than from behind [0.13ms]
+(pass) motion > reduced motion never auto-rotates and stops asking for frames [0.21ms]
+(pass) motion > a fling fades out [0.15ms]
+(pass) motion > releasing after a pause cancels the fling [0.06ms]
+(pass) motion > changing channel pulses the screen, and the pulse settles [0.08ms]
+(pass) motion > reset eases back to the home pose [0.16ms]
+(pass) motion > hover tilts the view without moving the model, and reduced motion ignores it [0.15ms]
+
+::endgroup::
+
+::group::test/env.test.ts:
+(pass) configuration > .env.example lists every variable the code reads [4.61ms]
+(pass) configuration > server files and secrets stay out of the repository [0.30ms]
+
+::endgroup::
+
+::group::test/stats.test.ts:
+(pass) ascii charts > columns get wider when there are fewer weeks [0.03ms]
+(pass) ascii charts > draws full, half and empty cells and an axis [0.20ms]
+(pass) ascii charts > bars grow with progress and start empty [0.14ms]
+(pass) ascii charts > the cursor week is marked [0.08ms]
+(pass) ascii charts > language bars fill in proportion and mark the selection [0.16ms]
+(pass) relative time > reads naturally in both languages [4.60ms]
+
+::endgroup::
+
+::group::test/push.test.ts:
+(pass) encryption (RFC 8291) > reproduces the RFC example byte for byte [1.27ms]
+(pass) encryption (RFC 8291) > random output is different every time and has the expected size [1.00ms]
+(pass) encryption (RFC 8291) > refuses payloads above the limit [0.17ms]
+(pass) VAPID > the header carries a valid ES256 signature for the push service origin [0.86ms]
+(pass) push endpoints > only real push services are accepted [0.15ms]
+(pass) push routes > the public key is served only when push is configured [1.85ms]
+(pass) push routes > stores a valid subscription with its language and replaces it on repeat [1.38ms]
+(pass) push routes > rejects forged endpoints, bad keys, wrong types and other origins [0.90ms]
+(pass) push routes > limits subscriptions per visitor [1.84ms]
+(pass) push routes > unsubscribing removes the subscriber [0.77ms]
+(pass) push routes > broadcasting needs the admin token, and the endpoint hides itself when unconfigured [1.47ms]
+(pass) push routes > delivers an encrypted notification in each subscriber language [3.01ms]
+(pass) push routes > foreign links fall back to the home page, and expired subscriptions are removed [1.79ms]
+
+::endgroup::
+
+::group::test/language.test.ts:
+(pass) language route > stores the choice in a cookie and returns to the same address [0.30ms]
+(pass) language route > answers 204 to the scripted switch so the page can reload in place [0.15ms]
+(pass) language route > accepts the site origin and refuses others [0.18ms]
+(pass) language route > rejects unknown languages without setting a cookie [0.13ms]
+(pass) language route > is not available through GET [0.17ms]
+
+::endgroup::
+
+::group::test/moderation.test.ts:
+(pass) moderation: language > blocks plain, decorated and disguised profanity [1.38ms]
+(pass) moderation: language > blocks slurs and threats in both languages [0.50ms]
+(pass) moderation: language > checks the name and reply fields too [0.09ms]
+(pass) moderation: language > does not block innocent words [3.55ms]
+(pass) moderation: personal data > blocks emails, phones, cards, addresses, IPs and secrets [1.20ms]
+(pass) moderation: personal data > allows the sender own contact in the reply field only [0.50ms]
+(pass) moderation: personal data > does not block ordinary numbers [0.35ms]
+(pass) moderation: spam > blocks link floods, shorteners, promotion and noise [0.68ms]
+(pass) moderation: spam > allows one ordinary link and everyday text [0.29ms]
+(pass) proof of work > counts leading zero bits [0.09ms]
+
+::endgroup::
+
+::group::test/contact.test.ts:
+(pass) contact > forwards a valid message in a code block without pings or the address [8.04ms]
+(pass) contact > a filled honeypot looks successful but sends nothing [0.34ms]
+(pass) contact > rejects messages that are too short or too long, and oversized bodies [8.00ms]
+(pass) contact > strips control and direction-override characters [1.27ms]
+(pass) contact > limits each visitor, the day and the whole site [20.56ms]
+[contact] Discord answered 500
+(pass) contact > reports an unavailable service when the webhook is missing, forged or failing [5.30ms]
+(pass) contact > refuses other origins [10.55ms]
+(pass) contact > is not available through GET [0.23ms]
+(pass) contact: proof of work > refuses a missing, forged or wrong proof [1.92ms]
+(pass) contact: proof of work > a solution works once [2.73ms]
+(pass) contact: proof of work > cannot be redeemed too early or too late [3.30ms]
+(pass) contact: proof of work > challenges are served only to this site and are rate limited [2.77ms]
+(pass) contact: moderation > rejects bad language, personal data and spam with a reason, and sends nothing [6.36ms]
+(pass) contact: moderation > three rejected messages block the visitor for a day, and only that visitor [23.31ms]
+(pass) contact: moderation > a repeated message looks accepted but is delivered once [4.78ms]
+(pass) contact: moderation > a plain form post without JavaScript gets a localized explanation and sends nothing [0.38ms]
+
+::endgroup::
+
+::group::test/pwa.test.ts:
+(pass) manifest > is installable and follows the visitor language [0.51ms]
+(pass) manifest > every icon it names exists in public/ [0.23ms]
+(pass) service worker > bundles to a classic script that always shows a notification [2.58ms]
+(pass) service worker > every file it pre-caches exists, so installation cannot fail [0.30ms]
+(pass) app panel > the page carries the install and notification controls with their messages [1.12ms]
+(pass) brand and helpers > the browser decodes the application server key like the server does [0.20ms]
+
+::endgroup::
+
+::group::test/screens.test.ts:
+(pass) screens > the texture stays within the size every GPU supports [0.03ms]
+(pass) screens > channel ids are lowercase and unique [0.12ms]
+(pass) screens > every letter painted with the small font exists [0.17ms]
+
+::endgroup::
+
+::group::test/seo.test.ts:
+(pass) language > defaults to english [0.76ms]
+(pass) language > follows Accept-Language [0.92ms]
+(pass) language > ignores unsupported languages [0.73ms]
+(pass) language > follows the cookie over the header [0.71ms]
+(pass) language > ?lang= answers directly, stores the cookie and has its own canonical [0.72ms]
+(pass) language > an unknown ?lang= sets no cookie [0.69ms]
+(pass) language > html varies by language and is not shared-cacheable [0.65ms]
+(pass) metadata > a shared section gets its own title, card and address, and stays out of the index [1.45ms]
+(pass) metadata > an unknown section falls back to the home page metadata [0.65ms]
+(pass) metadata > open graph and hreflang are complete [0.66ms]
+(pass) metadata > structured data is valid json without private fields [0.77ms]
+(pass) metadata > robots.txt and sitemap.xml are served [0.57ms]
+
+::endgroup::
+
+::group::test/github.test.ts:
+(pass) github > reads the commit count from the Link header [0.11ms]
+(pass) github > recent work counts most, then stars and forks [0.13ms]
+(pass) github > pick puts pinned repositories first, respects the limit and leads with the newest [0.30ms]
+(pass) github > lists public original repositories, keeps those without a description, and ranks an unknown date last [2.23ms]
+(pass) github > the last commit is the latest one by a person, and future dates are dropped [0.53ms]
+(pass) github > collects weekly commits, languages and totals for the stats section [3.60ms]
+(pass) github > the view says how long ago things happened [1.29ms]
+(pass) github > pinned repositories and the limit are honoured [0.59ms]
+(pass) github > refreshes the list often but only asks again about repositories that changed [21.11ms]
+[github] refresh failed, keeping the previous data warn: GitHub answered 403 for /users/nolly/repos?per_page=100&sort=pushed&type=owner
+      at request (/home/runner/work/website/website/src/server/github.ts:290:17)
+      at async load (/home/runner/work/website/website/src/server/github.ts:374:43)
+
+(pass) github > keeps serving what it has while GitHub limits requests, and stops asking until the reset [2.68ms]
+[github] refresh failed, keeping the previous data warn: GitHub answered 500 for /users/nolly/repos?per_page=100&sort=pushed&type=owner
+      at request (/home/runner/work/website/website/src/server/github.ts:292:33)
+      at async load (/home/runner/work/website/website/src/server/github.ts:374:43)
+
+(pass) github > returns nothing when offline or when GitHub never answers [0.22ms]
+(pass) github > formats numbers and dates for the visitor language [1.06ms]
+
+::endgroup::
+
+::group::test/smoke.test.ts:
+(pass) foundation > health route answers json [0.26ms]
+(pass) foundation > home page is server rendered [0.96ms]
+(pass) foundation > security headers are present [1.06ms]
+(pass) foundation > public files are served with their type [0.18ms]
+(pass) foundation > path traversal and hidden files are not served [0.77ms]
+(pass) foundation > unknown pages answer 404 [0.23ms]
+
+::endgroup::
+
+::group::test/responsive.test.ts:
+(pass) phones > the page uses the whole screen, notches included [0.15ms]
+(pass) phones > touch screens get 44 px targets and fields that do not trigger zoom [0.39ms]
+(pass) phones > the nav stays on one row on phones and the charts fit their panel [0.31ms]
+
+::endgroup::
+
+::group::test/page.test.ts:
+(pass) page > renders every section in english [1.32ms]
+(pass) page > renders french [1.23ms]
+(pass) page > has exactly one h1 [1.18ms]
+(pass) page > the language switch is a form that never links to a query string [1.02ms]
+(pass) page > every section has a share button [1.01ms]
+(pass) page > projects fall back to a message and a link when GitHub is unreachable [0.86ms]
+(pass) page > contains no email address or phone number [3.43ms]
+(pass) page > discord button follows the config [0.61ms]
+(pass) page > every locale has the same shape [0.57ms]
+(pass) page > the contact form posts to the contact route and carries every status message [0.64ms]
+
+::endgroup::
+
+ 137 pass
+ 0 fail
+ 1155 expect() calls
+Ran 137 tests across 17 files. [1052.00ms]
