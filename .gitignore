@@ -5,4 +5,4 @@ dist
 .env
 ci-report
 public/sw.js
-deploy
+deploy.sh
