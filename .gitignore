@@ -6,3 +6,4 @@ dist
 ci-report
 public/sw.js
 deploy.sh
+.vscode
