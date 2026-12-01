@@ -7,7 +7,7 @@ export const fr: Messages = {
     imageAlt: 'Nolly, rendu en ASCII',
     cardLines: ['JE CONSTRUIS DES', 'LOGICIELS QUI', 'TIENNENT LA ROUTE']
   },
-  a11y: { skipToContent: 'Aller au contenu', language: 'Langue', sections: 'Sections' },
+  a11y: { skipToContent: 'Aller au contenu', language: 'Langue', sections: 'Sections', menu: 'Menu' },
   nav: { about: 'À propos', stack: 'Stack', journey: 'Parcours', method: 'Méthode', projects: 'Projets', stats: 'Stats', contact: 'Contact' },
   hero: {
     eyebrow: "Salut, moi c'est Nolly.",
@@ -114,7 +114,8 @@ export const fr: Messages = {
     allLanguages: 'Tous',
     showing: '{shown} sur {total}',
     noResults: 'Aucun projet ne correspond. Essayez un autre mot ou effacez les filtres.',
-    latestBadge: 'Dernier'
+    latestBadge: 'Dernier',
+    synced: 'Synchronisé avec GitHub'
   },
   stats: {
     title: 'Stats',

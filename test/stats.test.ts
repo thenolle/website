@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { bars, columnWidth, languageBars } from '../src/stats/ascii.ts'
+import { relativeTime } from '../src/stats/relative.ts'
 
 describe('ascii charts', () => {
   test('columns get wider when there are fewer weeks', () => {
@@ -37,5 +38,16 @@ describe('ascii charts', () => {
     expect(lines[1]).toContain(`[${'#'.repeat(6)}${'.'.repeat(18)}]  25%`)
     expect(lines[1]?.startsWith('>')).toBe(true)
     expect(languageBars(languages, 0, undefined)).not.toContain('#')
+  })
+})
+
+describe('relative time', () => {
+  const now = Date.parse('2026-11-30T12:00:00Z')
+
+  test('reads naturally in both languages', () => {
+    expect(relativeTime(now - 3 * 86_400_000, now, 'en')).toBe('3 days ago')
+    expect(relativeTime(now - 3 * 86_400_000, now, 'fr')).toBe('il y a 3 jours')
+    expect(relativeTime(now - 90_000, now, 'en')).toBe('2 minutes ago')
+    expect(relativeTime(now, now, 'en')).toBe('now')
   })
 })

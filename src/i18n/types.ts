@@ -19,6 +19,7 @@ export interface Messages {
     readonly skipToContent: string
     readonly language: string
     readonly sections: string
+    readonly menu: string
   }
   readonly nav: {
     readonly about: string
@@ -88,6 +89,7 @@ export interface Messages {
     readonly showing: string
     readonly noResults: string
     readonly latestBadge: string
+    readonly synced: string
   }
   readonly stats: {
     readonly title: string

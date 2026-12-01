@@ -113,6 +113,7 @@ export function Projects(props: { text: Messages; projects: ProjectsView | null 
       {list === null || list.items.length === 0 ? <p class="muted">{copy.empty}</p> : (
         <div data-projects data-showing={copy.showing} data-total={list.items.length}>
           <p class="muted">{copy.summary.replace('{count}', list.total)}</p>
+          <p class="muted">{copy.synced} <time datetime={list.synced.iso} data-ago={list.synced.iso}>{list.synced.text}</time></p>
           <div class="toolbar">
             <div class="toolbar__row">
               <label class="sr-only" for="project-search">{copy.search}</label>
@@ -150,7 +151,7 @@ export function Projects(props: { text: Messages; projects: ProjectsView | null 
                 <h3 class="project__name">
                   <a href={item.url} rel="noopener">{item.name}</a>
                 </h3>
-                <p class="project__desc">{item.description}</p>
+                {item.description === '' ? null : <p class="project__desc">{item.description}</p>}
                 <dl class="project__stats">
                   <div>
                     <dt>{copy.stars}</dt>
@@ -165,7 +166,7 @@ export function Projects(props: { text: Messages; projects: ProjectsView | null 
                     <dd>{item.commits}</dd>
                   </div>
                 </dl>
-                <p class="project__meta">{[item.language, `${copy.updated} ${item.updated}`, `${copy.lastCommit} ${item.lastCommit}`].filter((part) => part.trim() !== '').join(' · ')}</p>
+                <p class="project__meta">{[item.language, item.lastCommit === '' ? '' : `${copy.lastCommit} ${item.lastCommit} (${item.ago})`].filter((part) => part.trim() !== '').join(' · ')}</p>
               </article>
             ))}
           </div>

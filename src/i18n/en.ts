@@ -7,7 +7,7 @@ export const en: Messages = {
     imageAlt: 'Nolly, rendered in ASCII',
     cardLines: ['I BUILD SOFTWARE', 'THAT HOLDS UP'],
   },
-  a11y: { skipToContent: 'Skip to content', language: 'Language', sections: 'Sections' },
+  a11y: { skipToContent: 'Skip to content', language: 'Language', sections: 'Sections', menu: 'Menu' },
   nav: { about: 'About', stack: 'Stack', journey: 'Journey', method: 'Method', projects: 'Projects', stats: 'Stats', contact: 'Contact' },
   hero: {
     eyebrow: "Hi, I'm Nolly.",
@@ -113,7 +113,8 @@ export const en: Messages = {
     allLanguages: 'All',
     showing: 'Showing {shown} of {total}',
     noResults: 'No project matches. Try another word or clear the filters.',
-    latestBadge: 'Latest'
+    latestBadge: 'Latest',
+    synced: 'Synced with GitHub'
   },
   stats: {
     title: 'Stats',
