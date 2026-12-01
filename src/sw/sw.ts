@@ -132,7 +132,6 @@ function readPayload(event: PushEv): Payload {
   }
 }
 
-// A notification must always be shown. Browsers (Safari especially) revoke permission otherwise.
 scope.addEventListener('push', (event) => {
   const payload = readPayload(event)
   event.waitUntil(
