@@ -26,7 +26,8 @@ function mountArt(element: unknown, text: Messages): void {
     stop = startTv(host, {
       label: text.hero.artLabel,
       channelWord: text.hero.channelWord,
-      channels: channelIds.map((id) => text.channels[id])
+      channels: channelIds.map((id) => text.channels[id]),
+      saved: text.hero.saved
     })
   })
   onCleanup(() => {
@@ -57,6 +58,7 @@ export function Hero(props: { text: Messages }): Child {
           <button type="button" data-tv="next" aria-label={hero.next}>{'>'}</button>
           <button type="button" data-tv="reset">{hero.reset}</button>
           <button type="button" data-tv="free" aria-pressed="false">{hero.free}</button>
+          <button type="button" data-tv="snap" aria-label={hero.snapLabel}>{hero.snap}</button>
         </div>
         <p class="hero__hint" aria-hidden="true">{hero.hint}</p>
       </div>

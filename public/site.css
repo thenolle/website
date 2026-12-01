@@ -1265,3 +1265,19 @@ html.js .reveal.is-in {
   .stats__totals .panel:hover {
   background-size: 100% 100%;
 }
+
+.hero__art.is-flash::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--rose);
+  opacity: 0;
+  pointer-events: none;
+  animation: shutter 0.45s ease-out;
+}
+
+@keyframes shutter {
+  from {
+    opacity: 0.55;
+  }
+}

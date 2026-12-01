@@ -24,7 +24,10 @@ export const fr: Messages = {
     prev: 'Chaîne précédente',
     next: 'Chaîne suivante',
     reset: 'remettre de face',
-    free: 'rotation libre'
+    free: 'rotation libre',
+    snap: 'Photo',
+    snapLabel: 'Prendre la télévision en photo',
+    saved: 'Enregistrée sur votre appareil'
   },
     channels: {
     nolly: 'Nolly',

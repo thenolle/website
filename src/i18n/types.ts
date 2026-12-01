@@ -45,6 +45,9 @@ export interface Messages {
     readonly next: string
     readonly reset: string
     readonly free: string
+    readonly snap: string
+    readonly snapLabel: string
+    readonly saved: string
   }
   readonly channels: Readonly<Record<ChannelId, string>>
   readonly share: { readonly label: string; readonly copied: string }

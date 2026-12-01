@@ -3,6 +3,7 @@ import { channelIds } from './channels.ts'
 import { gridFor, type Grid } from './grid.ts'
 import { createMotion, dragBy, releaseDrag, resetView, step, switchChannel, viewColumns, type Input } from './motion.ts'
 import { buildScreens } from './screens.ts'
+import { paint, snapshotName } from './snapshot.ts'
 import type { FrameState, Kind, Renderer } from './types.ts'
 import { createWebGl } from './webgl.ts'
 import { createWebGpu } from './webgpu.ts'
@@ -11,6 +12,7 @@ export interface TvOptions {
   readonly label: string
   readonly channelWord: string
   readonly channels: readonly string[]
+  readonly saved: string
 }
 
 type Mode = 'auto' | 'webgpu' | 'webgl' | 'off'
@@ -54,6 +56,51 @@ export function startTv(host: HTMLElement, options: TvOptions): () => void {
   function announce(): void {
     if (channelLabel === null) return
     channelLabel.textContent = `${options.channelWord} ${String(index() + 1).padStart(2, '0')} · ${options.channels[index()] ?? ''}`
+  }
+
+  let notice = 0
+  function say(message: string): void {
+    if (channelLabel === null) return
+    channelLabel.textContent = message
+    window.clearTimeout(notice)
+    notice = window.setTimeout(announce, 2200)
+  }
+
+  /** Photographs the television as it is right now, then shares or saves the picture. */
+  async function snap(): Promise<void> {
+    if (renderer === undefined || grid === undefined) return
+    renderer.render(frame())
+    const number = String(index() + 1).padStart(2, '0')
+    const name = options.channels[index()] ?? ''
+    const picture = paint(renderer.canvas, {
+      channelNumber: number,
+      channelName: name,
+      site: location.hostname,
+      date: new Intl.DateTimeFormat(document.documentElement.lang || 'en', { dateStyle: 'medium' }).format(Date.now())
+    })
+    host.classList.remove('is-flash')
+    void host.offsetWidth
+    host.classList.add('is-flash')
+    const blob = await new Promise<Blob | null>((resolve) => picture.toBlob(resolve, 'image/png'))
+    if (blob === null) return
+    const file = new File([blob], snapshotName(number, name), { type: 'image/png' })
+    if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: options.label, text: `${name} · ${location.hostname}` })
+        return
+      } catch (error) {
+        if (error instanceof DOMException && error.name === 'AbortError') return
+      }
+    }
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = file.name
+    document.body.append(link)
+    link.click()
+    link.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 10_000)
+    say(options.saved)
   }
 
   function frame(): FrameState {
@@ -174,6 +221,7 @@ export function startTv(host: HTMLElement, options: TvOptions): () => void {
         ' ': () => change(1),
         PageDown: () => change(1),
         PageUp: () => change(-1),
+        p: () => void snap(),
         Home: () => resetView(motion),
         Escape: () => resetView(motion)
       }
@@ -243,6 +291,9 @@ export function startTv(host: HTMLElement, options: TvOptions): () => void {
         break
       case 'free':
         setFree(!free)
+        break
+      case 'snap':
+        void snap()
         break
       default:
         break
