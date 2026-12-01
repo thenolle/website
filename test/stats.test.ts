@@ -11,7 +11,7 @@ describe('ascii charts', () => {
     expect(lines).toHaveLength(5)
     expect(lines[0]).toBe('        ###')
     expect(lines[4]).toBe('-'.repeat(12))
-    expect(lines[3]).toBe('        ###'.replace('###', '###'))
+    expect(lines[3]).toBe('    ### ###')
   })
 
   test('bars grow with progress and start empty', () => {

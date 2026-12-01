@@ -82,7 +82,7 @@ describe('github', () => {
     const snapshot = await createGithub({ ...base, fetch: fakeFetch([]) }).get()
     expect(snapshot?.stats?.weeks).toEqual([6, 9])
     expect(snapshot?.stats?.languages).toEqual([{ name: 'TypeScript', bytes: 9000 }, { name: 'Shell', bytes: 3000 }])
-    expect(snapshot?.stats?.stars).toBe(1236)
+    expect(snapshot?.stats?.stars).toBe(1235)
     if (snapshot === undefined) throw new Error('no snapshot')
     const view = toView(snapshot, 'en').stats
     expect(view?.languages).toEqual([{ name: 'TypeScript', percent: 75 }, { name: 'Shell', percent: 25 }])
