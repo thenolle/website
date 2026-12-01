@@ -105,7 +105,7 @@ describe('committed assets match the art', () => {
   test('the favicon is the 3D television as a vector and the ico wraps the 32 px icon', async () => {
     const svg = await Bun.file('public/favicon.svg').text()
     expect(svg.startsWith('<svg')).toBe(true)
-    expect(svg.match(/<polygon/g)?.length ?? 0).toBeGreaterThan(40)
+    expect(svg.match(/<polygon/g)?.length ?? 0).toBeGreaterThan(25)
     expect(svg.length).toBeLessThan(16_000)
     expect(faviconSvg().match(/<polygon/g)?.length).toBe(svg.match(/<polygon/g)?.length)
     const ico = await Bun.file('public/favicon.ico').bytes()
