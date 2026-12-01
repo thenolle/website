@@ -118,27 +118,7 @@ export function renderIcon(style: IconStyle, hero: Raster): Raster {
   return raster
 }
 
-export function faviconSvg(): string {
-  const bars = ['#F8A9B8', '#F8C5A8', '#F8EAB6', '#C4F4BB', '#C3F2F7', '#ECC2F8']
-  const stripes = bars.map((color, index) => `<rect x="${13 + index * 4}" y="20" width="4" height="23" fill="${color}"/>`).join('')
-  return (
-    [
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><title>Nolly</title>',
-      '<path d="M22 13 28 4M38 13 47 5" stroke="#B9AFC0" stroke-width="2.2" stroke-linecap="round" fill="none"/>',
-      '<ellipse cx="32" cy="59" rx="22" ry="3" fill="#000" opacity=".3"/>',
-      '<path d="M47 15 56 11V47L47 52Z" fill="#5A535B"/>',
-      '<path d="M8 15 17 11H56L47 15Z" fill="#A79DB0"/>',
-      '<rect x="8" y="15" width="39" height="37" rx="4" fill="#7A7180"/>',
-      '<rect x="12" y="19" width="26" height="25" rx="3" fill="#17131B"/>',
-      stripes,
-      '<rect x="17" y="28" width="4" height="8" fill="#fff"/><rect x="29" y="28" width="4" height="8" fill="#fff"/>',
-      '<path d="M13 20h12l-6 23h-6z" fill="#fff" opacity=".12"/>',
-      '<circle cx="42.5" cy="25" r="2.2" fill="#F2C4CF"/><circle cx="42.5" cy="32" r="2.2" fill="#F2C4CF"/><circle cx="42.5" cy="46" r="1.3" fill="#F2C4CF"/>',
-      '<rect x="14" y="52" width="26" height="4" rx="1.5" fill="#5A535B"/>',
-      '</svg>'
-    ].join('') + '\n'
-  )
-}
+export { faviconSvg } from './vector.ts'
 
 export function faviconIco(hero: Raster): Uint8Array {
   const png = encodePng(renderIcon(faviconStyle, hero))

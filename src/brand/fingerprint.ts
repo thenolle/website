@@ -12,7 +12,8 @@ const sources = [
   'brand/raster.ts',
   'brand/scene.ts',
   'brand/section-art.ts',
-  'brand/tv.ts'
+  'brand/tv.ts',
+  'brand/vector.ts'
 ]
 
 export async function brandFingerprint(root = join(import.meta.dir, '..')): Promise<string> {
