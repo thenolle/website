@@ -12,5 +12,5 @@ export const repositories = {
   user: 'thenolle',
   pinned: [] as readonly string[],
   exclude: ['thenolle'] as readonly string[],
-  limit: 9
+  limit: 12
 }
