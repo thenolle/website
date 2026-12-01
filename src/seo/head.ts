@@ -38,6 +38,7 @@ function sectionCopy(locale: Locale, section: Section): { title: string; descrip
     journey: [text.journey.title, text.journey.intro],
     method: [text.method.title, text.method.intro],
     projects: [text.projects.title, text.projects.intro],
+    stats: [text.stats.title, text.stats.intro],
     contact: [text.contact.title, text.contact.body]
   }
   const [title, description] = entries[section]

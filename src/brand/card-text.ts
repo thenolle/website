@@ -13,6 +13,7 @@ export const cardText: Readonly<Record<Locale, Readonly<Record<Section, CardText
     journey: { title: 'JOURNEY', lines: ['WHERE I HAVE WORKED', 'AND WHAT I LEARNED'] },
     method: { title: 'METHOD', lines: ['HOW AN IDEA BECOMES', 'SOMETHING SHIPPED'] },
     projects: { title: 'PROJECTS', lines: ['LATEST AND TOP REPOS', 'LIVE FROM GITHUB'] },
+    stats: { title: 'STATS', lines: ['COMMITS AND LANGUAGES', 'DRAWN IN ASCII'] },
     contact: { title: 'CONTACT', lines: ['LET US BUILD', 'SOMETHING TOGETHER'] }
   },
   fr: {
@@ -21,6 +22,7 @@ export const cardText: Readonly<Record<Locale, Readonly<Record<Section, CardText
     journey: { title: 'PARCOURS', lines: ['MES EXPERIENCES', 'ET MES APPRENTISSAGES'] },
     method: { title: 'METHODE', lines: ['COMMENT UNE IDEE', 'DEVIENT UN PRODUIT'] },
     projects: { title: 'PROJETS', lines: ['DERNIERS ET MEILLEURS', 'DEPOTS, EN DIRECT'] },
+    stats: { title: 'STATS', lines: ['COMMITS ET LANGAGES', 'DESSINES EN ASCII'] },
     contact: { title: 'CONTACT', lines: ['CONSTRUISONS QUELQUE', 'CHOSE ENSEMBLE'] }
   }
 }
