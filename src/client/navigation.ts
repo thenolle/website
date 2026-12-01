@@ -61,6 +61,37 @@ function submitNatively(form: HTMLFormElement, submitter: HTMLElement | null): v
   else form.requestSubmit()
 }
 
+function installScrollSpy(): void {
+  const strip = document.querySelector<HTMLElement>('.nav__links')
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.nav__links a[href^="#"]')]
+  const entries = links.flatMap((link) => {
+    const section = document.getElementById(decode(link.getAttribute('href')?.slice(1) ?? ''))
+    return section === null ? [] : [{ link, section }]
+  })
+  if (strip === null || entries.length === 0) return
+  let current: HTMLAnchorElement | undefined
+  let queued = false
+  const update = (): void => {
+    queued = false
+    const line = window.innerHeight * 0.35
+    let found: HTMLAnchorElement | undefined
+    for (const entry of entries) if (entry.section.getBoundingClientRect().top <= line) found = entry.link
+    if (found === current) return
+    current?.removeAttribute('aria-current')
+    found?.setAttribute('aria-current', 'true')
+    current = found
+    if (found !== undefined && strip.scrollWidth > strip.clientWidth) {
+      strip.scrollTo({ left: found.offsetLeft - (strip.clientWidth - found.offsetWidth) / 2, behavior: reduced() ? 'auto' : 'smooth' })
+    }
+  }
+  window.addEventListener('scroll', () => {
+    if (queued) return
+    queued = true
+    requestAnimationFrame(update)
+  }, { passive: true })
+  update()
+}
+
 export function installNavigation(): void {
   document.documentElement.classList.add('js')
   const landing = cleanAddress()
@@ -93,4 +124,5 @@ export function installNavigation(): void {
       else submitNatively(form, submitter)
     }).catch(() => submitNatively(form, submitter))
   })
+  installScrollSpy()
 }
