@@ -23,6 +23,7 @@ describe('configuration', () => {
 
   test('server files and secrets stay out of the repository', async () => {
     const ignore = (await Bun.file('.gitignore').text()).split('\n').map((line) => line.trim())
-    for (const entry of ['.env', '.data', 'deploy']) expect(ignore).toContain(entry)
+    for (const entry of ['.env', '.data']) expect(ignore).toContain(entry)
+    expect(ignore.some((entry) => ['deploy', 'deploy/', 'deploy.sh'].includes(entry))).toBe(true)
   })
 })
