@@ -92,6 +92,33 @@ function installScrollSpy(): void {
   update()
 }
 
+function installMenu(): void {
+  const toggle = document.querySelector<HTMLButtonElement>('.nav__toggle')
+  const links = document.querySelector<HTMLElement>('.nav__links')
+  if (toggle === null || links === null) return
+  const wide = matchMedia('(min-width: 56rem)')
+  const set = (open: boolean): void => {
+    links.toggleAttribute('data-open', open)
+    toggle.setAttribute('aria-expanded', String(open))
+  }
+  toggle.addEventListener('click', () => set(!links.hasAttribute('data-open')))
+  links.addEventListener('click', (event) => {
+    if (event.target instanceof Element && event.target.closest('a') !== null) set(false)
+  })
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && links.hasAttribute('data-open')) {
+      set(false)
+      toggle.focus()
+    }
+  })
+  document.addEventListener('pointerdown', (event) => {
+    if (links.hasAttribute('data-open') && event.target instanceof Node && !links.contains(event.target) && !toggle.contains(event.target)) set(false)
+  })
+  wide.addEventListener('change', () => {
+    if (wide.matches) set(false)
+  })
+}
+
 export function installNavigation(): void {
   document.documentElement.classList.add('js')
   const landing = cleanAddress()
@@ -125,4 +152,5 @@ export function installNavigation(): void {
     }).catch(() => submitNatively(form, submitter))
   })
   installScrollSpy()
+  installMenu()
 }

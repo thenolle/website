@@ -10,7 +10,8 @@ export function Nav(props: { text: Messages; locale: Locale }): Child {
     <header class="nav">
       <div class="wrap nav__inner">
         <a class="nav__brand" href="#top" aria-label="Nolly">nolly<span aria-hidden="true">_</span></a>
-        <nav class="nav__links" aria-label={text.a11y.sections}>
+        <button type="button" class="nav__toggle" aria-expanded="false" aria-controls="menu">{text.a11y.menu}</button>
+        <nav id="menu" class="nav__links" aria-label={text.a11y.sections}>
           <a href="#about">{text.nav.about}</a>
           <a href="#stack">{text.nav.stack}</a>
           <a href="#journey">{text.nav.journey}</a>
