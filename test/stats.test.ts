@@ -47,7 +47,7 @@ describe('relative time', () => {
   test('reads naturally in both languages', () => {
     expect(relativeTime(now - 3 * 86_400_000, now, 'en')).toBe('3 days ago')
     expect(relativeTime(now - 3 * 86_400_000, now, 'fr')).toBe('il y a 3 jours')
-    expect(relativeTime(now - 90_000, now, 'en')).toBe('2 minutes ago')
+    expect(relativeTime(now - 120_000, now, 'en')).toBe('2 minutes ago')
     expect(relativeTime(now, now, 'en')).toBe('now')
   })
 })

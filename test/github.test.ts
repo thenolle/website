@@ -79,9 +79,9 @@ describe('github', () => {
     expect(pick(all, ['c', 'missing'], 2, today, when).map((entry) => entry.name)).toEqual(['c', 'b'])
   })
 
-  test('lists public original repositories, keeps those without a description, newest first', async () => {
+  test('lists public original repositories, keeps those without a description, and ranks an unknown date last', async () => {
     const snapshot = await createGithub({ ...base, fetch: fakeFetch([]) }).get()
-    expect(snapshot?.repos.map((entry) => entry.name)).toEqual(['beta', 'alpha', 'epsilon', 'old'])
+    expect(snapshot?.repos.map((entry) => entry.name)).toEqual(['alpha', 'epsilon', 'old', 'beta'])
     expect(snapshot?.repos.find((entry) => entry.name === 'epsilon')?.description).toBe('')
     expect(snapshot?.total).toBe(41)
   })
