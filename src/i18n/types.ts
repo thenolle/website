@@ -26,6 +26,7 @@ export interface Messages {
     readonly journey: string
     readonly method: string
     readonly projects: string
+    readonly stats: string
     readonly contact: string
   }
   readonly hero: {
@@ -74,6 +75,39 @@ export interface Messages {
     readonly commits: string
     readonly updated: string
     readonly lastCommit: string
+    readonly search: string
+    readonly searchPlaceholder: string
+    readonly sortLabel: string
+    readonly sortBest: string
+    readonly sortLatest: string
+    readonly sortStars: string
+    readonly sortCommits: string
+    readonly sortName: string
+    readonly languageLabel: string
+    readonly allLanguages: string
+    readonly showing: string
+    readonly noResults: string
+    readonly latestBadge: string
+  }
+  readonly stats: {
+    readonly title: string
+    readonly intro: string
+    readonly commits: string
+    readonly repos: string
+    readonly stars: string
+    readonly forks: string
+    readonly activity: string
+    readonly range: string
+    readonly range12: string
+    readonly range26: string
+    readonly range52: string
+    readonly languages: string
+    readonly languagesHint: string
+    readonly hint: string
+    readonly week: string
+    readonly commitsCount: string
+    readonly summary: string
+    readonly empty: string
   }
   readonly about: { readonly title: string; readonly paragraphs: readonly string[] }
   readonly stack: {
